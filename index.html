@@ -3,73 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0d12">
 <title>Gramly</title>
 <style>
-:root{--bg:#000;--bg2:#121212;--bd:#262626;--tx:#f5f5f5;--mu:#a8a8a8;--ac:#0095f6;--g:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}
+:root{--bg:#0a0d12;--bd:#222831;--tx:#f3f5f7;--mu:#9aa3ad;--ac:#4c5ff7;--bt:#262b33;--g:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg)}
 body{color:var(--tx);font:15px/1.4 -apple-system,system-ui,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto}
 button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
-input,textarea{width:100%;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;color:var(--tx);padding:13px;font:inherit;outline:none}
+input,textarea{width:100%;background:var(--bt);border:0;border-radius:12px;color:var(--tx);padding:12px 14px;font:inherit;outline:none}
 textarea{min-height:90px;resize:none}
 #app{display:flex;flex-direction:column;height:100dvh}
-.top{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--bd)}
+#app.noh .top{display:none}
+.top{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
 .logo{font:700 30px/1.2 'Brush Script MT','Segoe Script',cursive;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ic{width:26px;height:26px;display:block}
-#view{flex:1;min-height:0;overflow-y:auto}
-#view.fx{overflow:hidden}
-.bar{flex:none;display:flex;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
-.bar button{flex:1;padding:12px 0;color:var(--mu);display:grid;place-items:center}
-.bar .on{color:var(--tx)}
+.nb{position:relative}.nb i{position:absolute;top:0;right:0;width:9px;height:9px;border-radius:50%;background:#ff3040;display:none}
+#view{flex:1;min-height:0;overflow-y:auto;position:relative}#view.fx{overflow:hidden}
+.bar{flex:none;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.bar button{flex:1;padding:12px 0;color:var(--mu);display:grid;place-items:center;position:relative}
+.bar .on{color:var(--tx)}.bar .on svg{fill:currentColor}.bar .on .av{outline:2px solid #fff}
+.bg2{position:absolute;top:6px;left:56%;min-width:18px;height:18px;border-radius:9px;background:#ff3040;color:#fff;font:700 11px/18px sans-serif;display:none;place-items:center;font-style:normal}
 .av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#333;flex:none}
-.av.s{width:32px;height:32px}.av.l{width:84px;height:84px;font-size:32px}
+.av.s{width:32px;height:32px}.av.xs{width:28px;height:28px}.av.l{width:84px;height:84px;font-size:32px}
 .ph{display:grid;place-items:center;font-weight:700;background:var(--g);color:#fff}
-.mut{color:var(--mu);font-size:13px}
+.mut{color:var(--mu);font-size:13px}.f1{flex:1;min-width:0}
 .mid{padding:40px 20px;text-align:center;color:var(--mu)}
-.pad{padding:14px;display:flex;flex-direction:column;gap:10px}
-.btn{background:var(--ac);color:#fff;border-radius:10px;padding:13px;font-weight:600;width:100%}
-.btn:disabled{opacity:.5}.btn.alt{background:#262626}
+.pad{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.btn{background:var(--ac);color:#fff;border-radius:10px;padding:12px;font-weight:600;width:100%}
+.btn:disabled{opacity:.5}.btn.alt,.fb.alt{background:var(--bt)}
+.fb{background:var(--ac);color:#fff;border-radius:9px;padding:7px 16px;font-weight:600;font-size:14px;flex:none}
+.fb.out{background:none;border:1px solid #fff9;padding:4px 12px}
 .lnk{color:var(--ac);font-weight:600}
 .auth{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:28px;min-height:100dvh}
 .auth .logo{font-size:52px;text-align:center}.auth .sub{text-align:center;color:var(--mu);margin-bottom:8px}
-.post{border-bottom:1px solid var(--bd);padding-bottom:10px;margin-bottom:6px}
-.prow{display:flex;align-items:center;gap:10px;padding:10px 12px}
-.prow .x{margin-left:auto}
-.med img,.med video{width:100%;max-height:75vh;object-fit:cover;display:block;background:#111}
-.acts{display:flex;gap:14px;padding:8px 12px 2px}.acts .on{color:#ff3040}
-.meta,.cap{padding:2px 12px}
-.vc{display:block;color:var(--mu);padding:2px 12px;text-align:left}
+.stories{display:flex;gap:12px;padding:10px 12px;overflow-x:auto}
+.sb{flex:none;width:76px;text-align:center;font-size:12px;cursor:pointer}
+.sb span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.ring{padding:3px;border-radius:50%;background:var(--g);width:72px;height:72px;margin:0 auto;position:relative}
+.ring .av{width:100%;height:100%;border:3px solid var(--bg)}.ring.old{background:#3a414b}.ring.none{background:#3a414b}
+.ring em{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font:700 16px/20px sans-serif;border:2px solid var(--bg);font-style:normal}
+.post{padding-bottom:8px;margin-bottom:6px}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 12px}.pl{display:flex;gap:10px;align-items:center;flex:1}
+.med{position:relative}.med img,.med video{width:100%;max-height:78vh;object-fit:cover;display:block;background:#111}
+.burst{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none}.burst .ic{width:90px;height:90px;color:#fff}
+.burst.go{animation:pop .7s}@keyframes pop{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
+.acts{display:flex;gap:18px;padding:10px 12px 4px}.acts button{display:flex;align-items:center;gap:6px}.acts .r{margin-left:auto}.acts .on{color:#ff3040}.acts .r.on{color:var(--tx)}
+.cap,.vc{padding:2px 12px;display:block;text-align:left}.vc{color:var(--mu)}
 .reels{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}
 .reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000}
 .reel video{width:100%;height:100%;object-fit:cover;display:block}
-.rside{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center;text-shadow:0 1px 4px #000}
-.rside .ic{width:30px;height:30px}.rside .on{color:#ff3040}
-.rinfo{position:absolute;left:12px;right:70px;bottom:24px;text-shadow:0 1px 4px #000}
-.phd{display:flex;align-items:center;gap:22px;padding:16px}
-.stats{display:flex;gap:18px;text-align:center}.stats b{display:block;font-size:17px}.stats>div{cursor:pointer}
-.pb{padding:0 16px 12px}.pbtn{display:flex;gap:8px;padding:0 16px 14px}.pbtn .btn{padding:9px}
+.rtop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;z-index:5;font-size:20px;font-weight:700;text-shadow:0 1px 4px #000}
+.rside{position:absolute;right:10px;bottom:80px;display:flex;flex-direction:column;gap:18px;align-items:center;text-shadow:0 1px 4px #000}
+.rside button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}.rside .ic{width:30px;height:30px}.rside .on{color:#ff3040}
+.rinfo{position:absolute;left:12px;right:70px;bottom:20px;text-shadow:0 1px 4px #000}
+.ru{display:flex;align-items:center;gap:10px;margin-bottom:6px}.ru span{display:flex;align-items:center;gap:8px}
+.phd{display:flex;align-items:center;gap:22px;padding:12px 16px}
+.stats{display:flex;gap:20px;text-align:center}.stats>div{cursor:pointer}.stats b{display:block;font-size:17px}.stats span{font-size:13px}
+.pb{padding:0 16px 10px}.pbtn{display:flex;gap:8px;padding:0 16px 12px}.pbtn .btn{padding:9px}
+.ptabs,.tabs3{display:flex;border-bottom:1px solid var(--bd)}.ptabs button,.tabs3 button{flex:1;padding:11px 0;color:var(--mu);display:grid;place-items:center;border-bottom:2px solid transparent;font-weight:600}
+.ptabs .on,.tabs3 .on{color:var(--tx);border-color:var(--tx)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-.grid>div{aspect-ratio:1;position:relative;background:#111}
-.grid img,.grid video{width:100%;height:100%;object-fit:cover;display:block}
-.grid .tag{position:absolute;top:6px;right:6px;font-size:12px;text-shadow:0 1px 3px #000}
-.row{display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}
+.grid>div{aspect-ratio:1;position:relative;background:#111;cursor:pointer}.grid img,.grid video{width:100%;height:100%;object-fit:cover;display:block}
+.grid .tag{position:absolute;top:6px;right:6px;text-shadow:0 1px 3px #000}.grid .tag .ic,.grid .vw .ic{width:16px;height:16px}
+.grid .vw{position:absolute;left:6px;bottom:5px;font-size:12px;display:flex;gap:3px;align-items:center;text-shadow:0 1px 3px #000}
+.row{display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}.row .un b{font-weight:700}.row.rd .mut{color:var(--mu)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ac);flex:none}
+.pt{padding:6px 14px 10px;font-size:20px;font-weight:700}.th{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none}
 .thread{display:flex;flex-direction:column;height:100%}
-.thread .hd{border-bottom:1px solid var(--bd)}
 .msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
 .msg{max-width:75%;padding:9px 13px;border-radius:18px;word-break:break-word}
-.msg.me{align-self:flex-end;background:#3797f0}.msg.them{align-self:flex-start;background:#262626}
-.cin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--bd);align-items:center}
+.msg.me{align-self:flex-end;background:#3797f0}.msg.them{align-self:flex-start;background:var(--bt)}
+.cin{display:flex;gap:8px;padding:10px;align-items:center}
 .pick{display:block;border:2px dashed var(--bd);border-radius:14px;padding:30px;text-align:center;color:var(--mu);cursor:pointer}
 #pv img,#pv video{width:100%;max-height:40vh;object-fit:contain;border-radius:10px}
-.chk{color:var(--mu);display:flex;gap:8px;align-items:center}.chk input{width:auto}
 #sheet{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:flex-end;max-width:480px;margin:0 auto}
 #sheet .bd{position:absolute;inset:0;background:#0009}
-#sheet .sh{position:relative;background:var(--bg2);border-radius:18px 18px 0 0;max-height:85dvh;overflow-y:auto;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-.sh-h{text-align:center;padding:14px;font-weight:600;border-bottom:1px solid var(--bd);flex:none}
-.cl{overflow-y:auto;padding:12px;flex:1;min-height:140px}
-.cm{display:flex;gap:10px;margin-bottom:14px}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#363636;padding:10px 16px;border-radius:20px;opacity:0;transition:.2s;z-index:99;pointer-events:none;max-width:90%;text-align:center}
+#sheet .sh{position:relative;background:#161b22;border-radius:18px 18px 0 0;max-height:85dvh;overflow-y:auto;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sh-h{text-align:center;padding:14px;font-weight:600;border-bottom:1px solid var(--bd)}
+.cl{overflow-y:auto;padding:12px;flex:1;min-height:140px}.cm{display:flex;gap:10px;margin-bottom:14px}
+#sv{position:fixed;inset:0;z-index:80;background:#000;max-width:480px;margin:0 auto}
+#sv img,#sv video{width:100%;height:100%;object-fit:contain}
+.sbar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:4px;z-index:3}.sbar i{flex:1;height:3px;background:#fff5;border-radius:2px;overflow:hidden}
+.sbar b{display:block;height:100%;background:#fff;width:0}.sbar i.f b{width:100%}.sbar b.run{animation:fill 5s linear forwards}@keyframes fill{to{width:100%}}
+.shd{position:absolute;top:20px;left:10px;right:10px;display:flex;align-items:center;gap:8px;z-index:4;text-shadow:0 1px 3px #000}.shd .mut{margin-right:auto;color:#ddd}
+.tl,.tr{position:absolute;top:70px;bottom:0;z-index:2}.tl{left:0;width:35%}.tr{right:0;width:65%}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#363c45;padding:10px 16px;border-radius:20px;opacity:0;transition:.2s;z-index:99;pointer-events:none;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
@@ -78,389 +97,426 @@ textarea{min-height:90px;resize:none}
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <script>
-const SB_URL='https://wvbtkhvjydtvgwfgyowm.supabase.co';
-const SB_KEY='sb_publishable_oRN05EohykCjEkjqLIVWqw_Q_XU7grg';
-const sb=supabase.createClient(SB_URL,SB_KEY);
-
-let me=null,prof=null,tab='home',prev='home',authMode='login',rt=null,io=null;
+const sb=supabase.createClient('https://wvbtkhvjydtvgwfgyowm.supabase.co','sb_publishable_oRN05EohykCjEkjqLIVWqw_Q_XU7grg');
+let me=null,prof=null,tab='home',prev='home',authMode='login',rt=null,io=null,gen=0,muted=false,fol=new Set(),unread=new Set(),SG=[],sv=null,lastTap=0,PD=null;
 const cur={chat:null};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'now';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';return Math.floor(s/86400)+'d';};
+const ago=d=>{const s=(Date.now()-new Date(d))/1000;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d';};
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);};
 const empty=m=>`<div class="mid">${m}</div>`;
-const errBox=e=>`<div class="mid">Something went wrong: ${esc(e.message)}</div>`;
+const errBox=e=>empty('Something went wrong: '+esc(e.message));
 const LOADING=empty('Loading...');
+const since=()=>new Date(Date.now()-864e5).toISOString();
 const I={
  home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
  reels:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 3l3 6M15 3l3 6"/><path d="M10 13l5 3-5 3z"/>',
- plus:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
  chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-5.5A8 8 0 1 1 21 12z"/>',
+ send:'<path d="M22 3L2 10l7 3 3 7z"/><path d="M22 3L9 13"/>',
  heart:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',
+ bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
- user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+ play:'<path d="M7 4l13 8-13 8z"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',back:'<path d="M15 5l-7 7 7 7"/>',
+ compose:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ vol:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+ mute:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/>'
 };
-const ico=(n,fill)=>`<svg viewBox="0 0 24 24" class="ic" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-const av=(p,cls)=>p&&p.avatar_url?`<img class="av ${cls||''}" src="${esc(p.avatar_url)}" alt="">`:`<div class="av ph ${cls||''}">${esc(((p&&p.username)||'?')[0].toUpperCase())}</div>`;
+const ico=(n,f)=>`<svg viewBox="0 0 24 24" class="ic" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+const av=(p,c)=>p&&p.avatar_url?`<img class="av ${c||''}" src="${esc(p.avatar_url)}" alt="">`:`<div class="av ph ${c||''}">${esc(((p&&p.username)||'?')[0].toUpperCase())}</div>`;
 
-/* ---------- boot + auth ---------- */
+/* ---------- auth ---------- */
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(session){me=session.user;await loadProf();}
   render();
 }
-async function loadProf(){
-  const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
-  prof=data;
-}
-function render(){
-  if(!me)return authView();
-  if(!prof)return setupView();
-  shell();
-}
+async function loadProf(){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=data;}
+const render=()=>!me?authView():!prof?setupView():shell();
 function authView(){
   const L=authMode==='login';
-  $('#app').innerHTML=`<div class="auth"><div class="logo">Gramly</div>
-  <p class="sub">${L?'Welcome back. Log in to continue.':'Create an account to get started.'}</p>
-  <input id="em" type="email" placeholder="Email" autocomplete="email">
-  <input id="pw" type="password" placeholder="Password (min 6 characters)" autocomplete="${L?'current-password':'new-password'}">
-  <button class="btn" id="go">${L?'Login':'Sign up'}</button>
-  <p class="mut" style="text-align:center">${L?'New here?':'Already have an account?'} <button class="lnk" id="sw">${L?'Sign up':'Login'}</button></p></div>`;
-  $('#go').onclick=doAuth;
-  $('#sw').onclick=()=>{authMode=L?'signup':'login';authView();};
+  $('#app').innerHTML=`<div class="auth"><div class="logo">Gramly</div><p class="sub">${L?'Welcome back. Log in to continue.':'Create an account to get started.'}</p>
+  <input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password (min 6 characters)" autocomplete="${L?'current-password':'new-password'}">
+  <button class="btn" id="go">${L?'Log in':'Sign up'}</button>
+  <p class="mut" style="text-align:center">${L?'New here?':'Already have an account?'} <button class="lnk" id="sw">${L?'Sign up':'Log in'}</button></p></div>`;
+  $('#go').onclick=doAuth;$('#sw').onclick=()=>{authMode=L?'signup':'login';authView();};
 }
 async function doAuth(){
   const email=$('#em').value.trim(),password=$('#pw').value;
   if(!email||password.length<6)return toast('Enter an email and a password of 6+ characters');
-  const btn=$('#go');btn.disabled=true;
+  const b=$('#go');b.disabled=true;
   const r=authMode==='login'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});
-  btn.disabled=false;
+  b.disabled=false;
   if(r.error)return toast(r.error.message);
   if(!r.data.session)return toast('Email confirmation is on. Turn off Confirm email in Supabase.');
   me=r.data.user;await loadProf();render();
 }
 function setupView(){
-  $('#app').innerHTML=`<div class="auth"><div class="logo">Gramly</div>
-  <p class="sub">Choose a username. Nobody else can use the same one.</p>
-  <input id="un" placeholder="Username" maxlength="20" autocapitalize="none" autocomplete="off">
-  <input id="fn" placeholder="Full name" maxlength="40">
-  <button class="btn" id="go">Continue</button>
-  <button class="mut" id="lo">Logout</button></div>`;
+  $('#app').innerHTML=`<div class="auth"><div class="logo">Gramly</div><p class="sub">Choose a username. Nobody else can use the same one.</p>
+  <input id="un" placeholder="Username" maxlength="20" autocapitalize="none" autocomplete="off"><input id="fn" placeholder="Full name" maxlength="40">
+  <button class="btn" id="go">Continue</button><button class="mut" id="lo">Log out</button></div>`;
   $('#go').onclick=doSetup;$('#lo').onclick=logout;
 }
 async function doSetup(){
   const u=$('#un').value.trim().toLowerCase(),n=$('#fn').value.trim();
   if(!/^[a-z0-9_.]{3,20}$/.test(u))return toast('Username must be 3-20 characters: a-z, 0-9, _ or .');
-  const btn=$('#go');btn.disabled=true;
+  const b=$('#go');b.disabled=true;
   const {data:ex}=await sb.from('profiles').select('id').eq('username',u).maybeSingle();
-  if(ex){btn.disabled=false;return toast('That username is taken. Try another one.');}
+  if(ex){b.disabled=false;return toast('That username is taken. Try another one.');}
   const {error}=await sb.from('profiles').insert({id:me.id,username:u,full_name:n});
-  btn.disabled=false;
+  b.disabled=false;
   if(error)return toast(error.code==='23505'?'That username is taken. Try another one.':error.message);
   await loadProf();render();
 }
-async function logout(){
-  await sb.auth.signOut();
-  if(rt){sb.removeChannel(rt);rt=null;}
-  me=null;prof=null;authMode='login';render();
-}
+async function logout(){await sb.auth.signOut();if(rt){sb.removeChannel(rt);rt=null;}me=null;prof=null;authMode='login';render();}
 
-/* ---------- shell + navigation ---------- */
-function shell(){
-  $('#app').innerHTML=`<header class="top"><span class="logo">Gramly</span><button data-a="search" data-m="user" aria-label="Search">${ico('search')}</button></header>
-  <main id="view"></main>
-  <nav class="bar">${[['home','home'],['reels','reels'],['post','plus'],['chat','chat'],['me','user']].map(x=>`<button data-t="${x[0]}" aria-label="${x[0]}">${ico(x[1])}</button>`).join('')}</nav>`;
-  subRT();go('home');
+/* ---------- shell ---------- */
+async function shell(){
+  $('#app').innerHTML=`<header class="top"><button data-t="create" aria-label="Create">${ico('plus')}</button><span class="logo">Gramly</span><button class="nb" data-t="notifs" aria-label="Notifications">${ico('heart')}<i id="nd"></i></button></header><main id="view"></main>
+  <nav class="bar"><button data-t="home" aria-label="Home">${ico('home')}</button><button data-t="reels" aria-label="Reels">${ico('reels')}</button><button data-t="chat" aria-label="Messages">${ico('send')}<i class="bg2" id="bdg"></i></button><button data-t="explore" aria-label="Explore">${ico('search')}</button><button data-t="me" aria-label="Profile">${av(prof,'xs')}</button></nav>`;
+  subRT();await init();go('home');
+  const h=location.hash;
+  if(h.startsWith('#u=')){const {data}=await sb.from('profiles').select('id').eq('username',decodeURIComponent(h.slice(3))).maybeSingle();if(data)go('user',data.id);}
 }
-function go(t,arg){
-  closeSheet();if(io){io.disconnect();io=null;}
-  cur.chat=null;
-  if(t!=='user'&&t!=='dm')prev=t;
+async function init(){
+  const [f,m]=await Promise.all([sb.from('follows').select('following_id').eq('follower_id',me.id),sb.from('messages').select('sender_id,created_at').eq('receiver_id',me.id).order('created_at',{ascending:false}).limit(100)]);
+  fol=new Set((f.data||[]).map(x=>x.following_id));
+  (m.data||[]).forEach(x=>{if(new Date(x.created_at)>new Date(LS.get('rd_'+x.sender_id,'1970-01-01')))unread.add(x.sender_id);});
+  badge();notifDot();
+}
+function badge(){const b=$('#bdg');if(b){b.textContent=unread.size;b.style.display=unread.size?'grid':'none';}}
+async function notifDot(){const {list}=await loadNotifs();const d=$('#nd');if(d&&list[0]&&new Date(list[0].at)>new Date(LS.get('nseen','1970-01-01')))d.style.display='block';}
+const R={home:()=>viewHome(),reels:()=>viewReels(),create:a=>viewCreate(a||'post'),chat:()=>viewChat(),explore:()=>viewExplore(),notifs:()=>viewNotifs(),me:()=>viewProfile(me.id),user:a=>viewProfile(a),dm:a=>openChat(a),conn:(a,b)=>viewConn(a,b)};
+function go(t,a,b){
+  closeSheet();closeStory(true);if(io){io.disconnect();io=null;}
+  gen++;cur.chat=null;
+  if(t!=='user'&&t!=='dm'&&t!=='conn')prev=t;
   tab=t;
-  const v=$('#view');v.classList.remove('fx');v.scrollTop=0;
-  const hl=(t==='user'&&arg===me.id)?'me':(t==='dm'?'chat':t);
-  document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.t===hl));
-  ({home:viewHome,reels:viewReels,post:viewPost,chat:viewChat,me:()=>viewProfile(me.id),user:()=>viewProfile(arg),dm:()=>openChat(arg)})[t]();
+  const v=$('#view');v.className='';v.scrollTop=0;
+  $('#app').classList.toggle('noh',t==='reels');
+  const hl=((t==='user'||t==='conn')&&a===me.id)?'me':t==='dm'?'chat':t;
+  document.querySelectorAll('.bar button').forEach(x=>x.classList.toggle('on',x.dataset.t===hl));
+  R[t](a,b);
 }
-function sheet(html){
-  closeSheet();
-  const d=document.createElement('div');d.id='sheet';
-  d.innerHTML=`<div class="bd"></div><div class="sh">${html}</div>`;
-  document.body.appendChild(d);
-  d.querySelector('.bd').onclick=closeSheet;
-  return d;
-}
+function sheet(html){closeSheet();const d=document.createElement('div');d.id='sheet';d.innerHTML=`<div class="bd"></div><div class="sh">${html}</div>`;document.body.appendChild(d);d.querySelector('.bd').onclick=closeSheet;return d;}
 function closeSheet(){const s=$('#sheet');if(s)s.remove();}
+function watch(sel,th,reel){
+  if(io)io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{const x=e.target.querySelector('video');if(!x)return;if(e.isIntersecting)play(x,reel);else x.pause();}),{threshold:th});
+  document.querySelectorAll(sel).forEach(n=>io.observe(n));
+}
+function play(x,reel){x.muted=reel?muted:true;x.play().catch(()=>{x.muted=true;if(reel)muted=true;x.play().catch(()=>{});});}
+
+/* ---------- stories ---------- */
+const rk=g=>g.p.id===me.id?0:fol.has(g.p.id)?1:2;
+async function loadStories(){
+  const {data}=await sb.from('stories').select('*, profiles!stories_user_id_fkey(id,username,avatar_url)').gt('created_at',since()).order('created_at');
+  const m={};(data||[]).forEach(s=>{(m[s.user_id]=m[s.user_id]||{p:s.profiles,items:[]}).items.push(s);});
+  SG=Object.values(m).sort((a,b)=>rk(a)-rk(b));
+}
+function storyRow(){
+  const seen=LS.get('seen',[]),mi=SG.findIndex(g=>g.p.id===me.id);
+  const bub=(g,i)=>`<div class="sb" data-a="story" data-i="${i}"><div class="ring ${g.items.some(s=>!seen.includes(s.id))?'':'old'}">${av(g.p)}</div><span>${g.p.id===me.id?'Your story':esc(g.p.username)}</span></div>`;
+  const mine=mi>=0?bub(SG[mi],mi):`<div class="sb" data-a="mkstory"><div class="ring none">${av(prof)}<em>+</em></div><span>Your story</span></div>`;
+  return `<div class="stories">${mine}${SG.map((g,i)=>i===mi?'':bub(g,i)).join('')}</div>`;
+}
+function showStory(){
+  const g=SG[sv.gi];if(!g)return closeStory();
+  const s=g.items[sv.si];clearTimeout(sv.t);
+  let d=$('#sv');if(!d){d=document.createElement('div');d.id='sv';document.body.appendChild(d);}
+  d.innerHTML=`<div class="sbar">${g.items.map((x,i)=>`<i class="${i<sv.si?'f':''}"><b${i===sv.si?' class="run"':''}></b></i>`).join('')}</div>
+  <div class="shd">${av(g.p,'s')}<b>${esc(g.p.username)}</b><span class="mut">${ago(s.created_at)}</span>${g.p.id===me.id?`<button data-a="sdel">${ico('more',1)}</button>`:''}<button data-a="sx">${ico('x')}</button></div>
+  ${s.media_type==='video'?`<video src="${esc(s.media_url)}" playsinline></video>`:`<img src="${esc(s.media_url)}" alt="">`}<div class="tl" data-a="sprev"></div><div class="tr" data-a="snext"></div>`;
+  const seen=LS.get('seen',[]);if(!seen.includes(s.id)){seen.push(s.id);LS.set('seen',seen.slice(-500));}
+  const x=d.querySelector('video'),bar=d.querySelector('.run');
+  if(x){x.muted=muted;x.play().catch(()=>{x.muted=true;x.play().catch(()=>{});});x.onended=snext;x.onloadedmetadata=()=>{if(bar)bar.style.animationDuration=x.duration+'s';};}
+  else sv.t=setTimeout(snext,5000);
+}
+function snext(){if(!sv)return;sv.si++;if(sv.si>=SG[sv.gi].items.length){sv.gi++;sv.si=0;}showStory();}
+function sprev(){if(!sv)return;if(sv.si>0)sv.si--;else if(sv.gi>0){sv.gi--;sv.si=0;}showStory();}
+function closeStory(quiet){
+  if(sv){clearTimeout(sv.t);sv=null;}
+  const d=$('#sv');if(d)d.remove();
+  if(!quiet&&tab==='home'){const el=$('.stories');if(el)el.outerHTML=storyRow();}
+}
+async function sdel(){
+  if(!confirm('Delete this story?'))return;
+  const s=SG[sv.gi].items[sv.si];
+  const {error}=await sb.from('stories').delete().eq('id',s.id);
+  if(error)return toast(error.message);
+  closeStory(true);go('home');
+}
 
 /* ---------- posts ---------- */
-const POSTQ='*, profiles!posts_user_id_fkey(id,username,avatar_url), likes(user_id), comments(count)';
-function mediaTag(p){
-  return p.media_type==='video'?`<video src="${esc(p.media_url)}" controls playsinline preload="metadata"></video>`:`<img src="${esc(p.media_url)}" loading="lazy" alt="">`;
-}
+const POSTQ='*, profiles!posts_user_id_fkey(id,username,avatar_url), likes(user_id), comments(count), saves(user_id)';
+const cnt=p=>(p.comments&&p.comments[0]&&p.comments[0].count)||0;
 function postCard(p){
-  const liked=p.likes.some(l=>l.user_id===me.id),nc=(p.comments&&p.comments[0]&&p.comments[0].count)||0;
-  return `<article class="post">
-  <div class="prow"><span data-a="user" data-u="${p.profiles.id}" style="display:flex;gap:10px;align-items:center">${av(p.profiles,'s')}<b>${esc(p.profiles.username)}</b></span><span class="mut">${ago(p.created_at)}</span>${p.user_id===me.id?`<button class="x mut" data-a="del" data-id="${p.id}">Delete</button>`:''}</div>
-  <div class="med">${mediaTag(p)}</div>
-  <div class="acts"><button data-a="like" data-id="${p.id}" class="${liked?'on':''}" aria-label="Like">${ico('heart',liked)}</button><button data-a="cmt" data-id="${p.id}" aria-label="Comment">${ico('chat')}</button></div>
-  <div class="meta"><b class="lc">${p.likes.length}</b> likes</div>
-  ${p.caption?`<div class="cap"><b>${esc(p.profiles.username)}</b> ${esc(p.caption)}</div>`:''}
-  <button class="vc" data-a="cmt" data-id="${p.id}">View ${nc} comments</button></article>`;
+  const lk=p.likes.some(l=>l.user_id===me.id),sa=p.saves.length>0,w=p.profiles;
+  const m=p.media_type==='video'?`<video src="${esc(p.media_url)}" controls loop muted playsinline preload="metadata"></video>`:`<img src="${esc(p.media_url)}" loading="lazy" alt="">`;
+  return `<article class="post"><div class="prow"><span class="pl" data-a="user" data-u="${w.id}">${av(w,'s')}<b>${esc(w.username)}</b></span><span class="mut">${ago(p.created_at)}</span>${p.user_id===me.id?`<button data-a="del" data-id="${p.id}" aria-label="Delete">${ico('more',1)}</button>`:''}</div>
+  <div class="med" data-a="dbl">${m}<i class="burst">${ico('heart',1)}</i></div>
+  <div class="acts"><button data-a="like" data-id="${p.id}" class="${lk?'on':''}">${ico('heart',lk)}<span class="lc">${p.likes.length}</span></button><button data-a="cmt" data-id="${p.id}">${ico('chat')}<span>${cnt(p)}</span></button><button class="r ${sa?'on':''}" data-a="save" data-id="${p.id}">${ico('bookmark',sa)}</button></div>
+  ${p.caption?`<div class="cap"><b>${esc(w.username)}</b> ${esc(p.caption)}</div>`:''}<button class="vc" data-a="cmt" data-id="${p.id}">View all ${cnt(p)} comments</button></article>`;
 }
 async function viewHome(){
-  const v=$('#view');v.innerHTML=LOADING;
-  const {data,error}=await sb.from('posts').select(POSTQ).eq('is_reel',false).order('created_at',{ascending:false}).limit(40);
-  if(tab!=='home')return;
-  if(error)return v.innerHTML=errBox(error);
-  v.innerHTML=data.length?data.map(postCard).join(''):empty('No posts yet. Tap + to share the first one.');
+  const g=gen,v=$('#view');v.innerHTML=LOADING;
+  const [po]=await Promise.all([sb.from('posts').select(POSTQ).eq('is_reel',false).order('created_at',{ascending:false}).limit(40),loadStories()]);
+  if(g!==gen)return;
+  if(po.error)return v.innerHTML=errBox(po.error);
+  v.innerHTML=storyRow()+(po.data.length?po.data.map(postCard).join(''):empty('No posts yet. Tap + to share the first one.'));
+  watch('.post .med',.6,false);
 }
-async function toggleLike(btn){
-  const id=btn.dataset.id,on=btn.classList.contains('on');
-  const box=btn.closest('.post,.reel'),lc=box&&box.querySelector('.lc');
-  btn.classList.toggle('on',!on);btn.innerHTML=ico('heart',!on);
-  if(lc)lc.textContent=Math.max(0,(+lc.textContent)+(on?-1:1));
+async function toggleLike(b){
+  const id=b.dataset.id,on=b.classList.contains('on'),n=Math.max(0,(+b.querySelector('.lc').textContent)+(on?-1:1));
+  b.classList.toggle('on',!on);b.innerHTML=ico('heart',!on)+`<span class="lc">${n}</span>`;
   const {error}=on?await sb.from('likes').delete().match({user_id:me.id,post_id:id}):await sb.from('likes').insert({user_id:me.id,post_id:id});
   if(error)toast(error.message);
+}
+async function toggleSave(b){
+  const id=b.dataset.id,on=b.classList.contains('on');
+  b.classList.toggle('on',!on);b.innerHTML=ico('bookmark',!on);
+  const {error}=on?await sb.from('saves').delete().match({user_id:me.id,post_id:id}):await sb.from('saves').insert({user_id:me.id,post_id:id});
+  if(error)toast(error.message);else toast(on?'Removed from saved':'Saved');
+}
+function dbl(m){
+  const n=Date.now();
+  if(n-lastTap<350){const btn=m.closest('.post').querySelector('[data-a=like]');if(!btn.classList.contains('on'))toggleLike(btn);const h=m.querySelector('.burst');h.classList.remove('go');void h.offsetWidth;h.classList.add('go');lastTap=0;}else lastTap=n;
 }
 async function openComments(pid){
   sheet(`<div class="sh-h">Comments</div><div class="cl" id="cl">Loading...</div><div class="cin"><input id="ci" placeholder="Add a comment..." maxlength="300"><button class="lnk" id="cs">Post</button></div>`);
   const load=async()=>{
-    const {data,error}=await sb.from('comments').select('*, profiles(username,avatar_url)').eq('post_id',pid).order('created_at');
+    const {data,error}=await sb.from('comments').select('*, profiles!comments_user_id_fkey(username,avatar_url)').eq('post_id',pid).order('created_at');
     const cl=$('#cl');if(!cl)return;
     cl.innerHTML=error?errBox(error):data.length?data.map(c=>`<div class="cm">${av(c.profiles,'s')}<div><b>${esc(c.profiles.username)}</b> ${esc(c.body)}<div class="mut">${ago(c.created_at)}</div></div></div>`).join(''):empty('No comments yet.');
     cl.scrollTop=cl.scrollHeight;
   };
   load();
-  const send=async()=>{
-    const b=$('#ci').value.trim();if(!b)return;
-    $('#ci').value='';
-    const {error}=await sb.from('comments').insert({post_id:pid,user_id:me.id,body:b});
-    if(error)return toast(error.message);
-    load();
-  };
+  const send=async()=>{const b=$('#ci').value.trim();if(!b)return;$('#ci').value='';const {error}=await sb.from('comments').insert({post_id:pid,user_id:me.id,body:b});if(error)return toast(error.message);load();};
   $('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter')send();};
 }
-async function openPost(id){
-  const {data}=await sb.from('posts').select(POSTQ).eq('id',id).maybeSingle();
-  if(data)sheet(`<div style="overflow-y:auto">${postCard(data)}</div>`);
-}
-async function delPost(id,btn){
+async function openPost(id){const {data}=await sb.from('posts').select(POSTQ).eq('id',id).maybeSingle();if(data)sheet(`<div>${postCard(data)}</div>`);}
+async function delPost(id,b){
   if(!confirm('Delete this post?'))return;
   const {error}=await sb.from('posts').delete().eq('id',id);
   if(error)return toast(error.message);
-  const a=btn.closest('.post');if(a)a.remove();
-  toast('Post deleted');
+  const a=b.closest('.post');if(a)a.remove();toast('Post deleted');
 }
 
 /* ---------- reels ---------- */
 function reelCard(p){
-  const liked=p.likes.some(l=>l.user_id===me.id),nc=(p.comments&&p.comments[0]&&p.comments[0].count)||0;
-  return `<section class="reel"><video src="${esc(p.media_url)}" loop playsinline muted preload="metadata" data-a="mute"></video>
-  <div class="rside"><div><button data-a="like" data-id="${p.id}" class="${liked?'on':''}" aria-label="Like">${ico('heart',liked)}</button><div class="lc">${p.likes.length}</div></div>
-  <div><button data-a="cmt" data-id="${p.id}" aria-label="Comment">${ico('chat')}</button><div>${nc}</div></div></div>
-  <div class="rinfo"><b data-a="user" data-u="${p.profiles.id}">@${esc(p.profiles.username)}</b><div>${esc(p.caption||'')}</div></div></section>`;
+  const lk=p.likes.some(l=>l.user_id===me.id),sa=p.saves.length>0,w=p.profiles;
+  return `<section class="reel"><video src="${esc(p.media_url)}" loop playsinline preload="metadata" data-a="rtap"></video>
+  <div class="rside"><button data-a="like" data-id="${p.id}" class="${lk?'on':''}">${ico('heart',lk)}<span class="lc">${p.likes.length}</span></button><button data-a="cmt" data-id="${p.id}">${ico('chat')}<span>${cnt(p)}</span></button><button data-a="save" data-id="${p.id}" class="${sa?'on':''}">${ico('bookmark',sa)}</button></div>
+  <div class="rinfo"><div class="ru"><span data-a="user" data-u="${w.id}">${av(w,'s')}<b>${esc(w.username)}</b></span>${w.id===me.id||fol.has(w.id)?'':`<button class="fb out" data-a="follow" data-u="${w.id}" data-f="0">Follow</button>`}</div><div>${esc(p.caption||'')}</div></div></section>`;
 }
 async function viewReels(){
-  const v=$('#view');v.classList.add('fx');v.innerHTML=LOADING;
+  const g=gen,v=$('#view');v.className='fx';v.innerHTML=LOADING;
   const {data,error}=await sb.from('posts').select(POSTQ).eq('is_reel',true).eq('media_type','video').order('created_at',{ascending:false}).limit(30);
-  if(tab!=='reels')return;
-  if(error)return v.innerHTML=errBox(error);
-  if(!data.length)return v.innerHTML=empty('No reels yet. Upload a video and tick "Share as reel".');
-  v.innerHTML=`<div class="reels">${data.map(reelCard).join('')}</div>`;
-  io=new IntersectionObserver(es=>es.forEach(e=>{
-    const vid=e.target.querySelector('video');if(!vid)return;
-    if(e.isIntersecting){vid.play().catch(()=>{});}else{vid.pause();}
-  }),{root:v.querySelector('.reels'),threshold:.7});
-  v.querySelectorAll('.reel').forEach(r=>io.observe(r));
+  if(g!==gen)return;
+  const top=`<div class="rtop"><button data-t="create">${ico('plus')}</button><span>Reels</span><button data-a="rmute" id="rm">${ico(muted?'mute':'vol')}</button></div>`;
+  if(error)return v.innerHTML=top+errBox(error);
+  v.innerHTML=top+(data.length?`<div class="reels">${data.map(reelCard).join('')}</div>`:empty('No reels yet. Tap + and share a video as a reel.'));
+  watch('.reel',.7,true);
 }
+function rmute(){muted=!muted;document.querySelectorAll('.reel video').forEach(x=>{x.muted=muted;});$('#rm').innerHTML=ico(muted?'mute':'vol');}
 
-/* ---------- upload ---------- */
-async function upl(f,prefix){
+/* ---------- create ---------- */
+async function upl(f,pre){
   const ext=((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5))||'bin';
-  const path=`${me.id}/${prefix||''}${Date.now()}.${ext}`;
+  const path=`${me.id}/${pre||''}${Date.now()}.${ext}`;
   const {error}=await sb.storage.from('media').upload(path,f,{contentType:f.type||undefined,cacheControl:'3600'});
   if(error)throw error;
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
-function viewPost(){
-  $('#view').innerHTML=`<div class="pad"><h2>New post</h2>
-  <label class="pick">Choose a photo or video<input type="file" id="fi" accept="image/*,video/*" hidden></label>
-  <div id="pv"></div>
-  <textarea id="cp" placeholder="Write a caption..." maxlength="500"></textarea>
-  <label class="chk"><input type="checkbox" id="rl"> Share as reel (video only)</label>
-  <button class="btn" id="up">Share</button></div>`;
+function viewCreate(m){
+  const v=$('#view'),rl=m==='reel';
+  v.innerHTML=`<div class="tabs3">${['post','story','reel'].map(k=>`<button class="${k===m?'on':''}" data-a="cmode" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+  <div class="pad"><label class="pick">${rl?'Choose a video':'Choose a photo or video'}<input type="file" id="fi" accept="${rl?'video/*':'image/*,video/*'}" hidden></label><div id="pv"></div>
+  ${m==='story'?'':'<textarea id="cp" placeholder="Write a caption..." maxlength="500"></textarea>'}<button class="btn" id="up">Share</button></div>`;
   let f=null;
-  $('#fi').onchange=e=>{
-    f=e.target.files[0]||null;
-    $('#pv').innerHTML='';
-    if(!f)return;
-    const url=URL.createObjectURL(f),isV=f.type.startsWith('video');
-    $('#pv').innerHTML=isV?`<video src="${url}" controls playsinline></video>`:`<img src="${url}" alt="">`;
-    $('#rl').checked=isV;
-  };
+  $('#fi').onchange=e=>{f=e.target.files[0]||null;$('#pv').innerHTML='';if(!f)return;const u=URL.createObjectURL(f);$('#pv').innerHTML=f.type.startsWith('video')?`<video src="${u}" controls playsinline></video>`:`<img src="${u}" alt="">`;};
   $('#up').onclick=async()=>{
-    if(!f)return toast('Choose a photo or video first');
+    if(!f)return toast('Choose a file first');
     const isV=f.type.startsWith('video');
     if(f.size>50*1024*1024)return toast('File must be under 50 MB');
-    if($('#rl').checked&&!isV)return toast('Reels must be videos');
+    if(rl&&!isV)return toast('Reels must be videos');
     const b=$('#up');b.disabled=true;b.textContent='Uploading...';
     try{
-      const url=await upl(f);
-      const {error}=await sb.from('posts').insert({user_id:me.id,media_url:url,media_type:isV?'video':'image',is_reel:$('#rl').checked,caption:$('#cp').value.trim()});
-      if(error)throw error;
-      toast('Posted');go($('#rl').checked?'reels':'home');
+      const url=await upl(f),mt=isV?'video':'image';
+      const r=m==='story'?await sb.from('stories').insert({user_id:me.id,media_url:url,media_type:mt}):await sb.from('posts').insert({user_id:me.id,media_url:url,media_type:mt,is_reel:rl,caption:(($('#cp')||{}).value||'').trim()});
+      if(r.error)throw r.error;
+      toast('Shared');go(rl?'reels':'home');
     }catch(e){toast(e.message||'Upload failed');b.disabled=false;b.textContent='Share';}
   };
 }
 
-/* ---------- profile + follow ---------- */
+/* ---------- profile ---------- */
+const tiles=(arr)=>arr.map(x=>`<div data-a="open" data-id="${x.id}">${x.media_type==='video'?`<video src="${esc(x.media_url)}#t=0.1" preload="metadata" muted playsinline></video><span class="tag">${ico('play',1)}</span>`:`<img src="${esc(x.media_url)}" loading="lazy" alt="">`}${x.likes?`<span class="vw">${ico('heart',1)}${(x.likes[0]&&x.likes[0].count)||0}</span>`:''}</div>`).join('');
+const userRow=p=>{const f=fol.has(p.id)?1:0;return `<div class="row" data-a="user" data-u="${p.id}">${av(p)}<div class="f1"><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div>${p.id===me.id?'':`<button class="fb ${f?'alt':''}" data-a="follow" data-u="${p.id}" data-f="${f}">${f?'Following':'Follow'}</button>`}</div>`;};
+const cnt1=(col,id)=>sb.from('follows').select('*',{count:'exact',head:true}).eq(col,id);
 async function viewProfile(id){
-  const v=$('#view');v.innerHTML=LOADING;
-  const isMe=id===me.id;
-  const [p,fr,fg,po,fl]=await Promise.all([
-    sb.from('profiles').select('*').eq('id',id).maybeSingle(),
-    sb.from('follows').select('*',{count:'exact',head:true}).eq('following_id',id),
-    sb.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',id),
-    sb.from('posts').select('id,media_url,media_type,is_reel').eq('user_id',id).order('created_at',{ascending:false}),
-    isMe?Promise.resolve({data:null}):sb.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',id).maybeSingle()
-  ]);
-  if(tab!=='me'&&tab!=='user')return;
+  const g=gen,v=$('#view');v.innerHTML=LOADING;const isMe=id===me.id;
+  const [p,fr,fg,po]=await Promise.all([sb.from('profiles').select('*').eq('id',id).maybeSingle(),cnt1('following_id',id),cnt1('follower_id',id),sb.from('posts').select('id,media_url,media_type,is_reel').eq('user_id',id).order('created_at',{ascending:false})]);
+  if(g!==gen)return;
   if(!p.data)return v.innerHTML=empty('User not found');
-  const u=p.data,posts=po.data||[],following=!!(fl&&fl.data);
-  v.innerHTML=`${isMe?'':`<div class="row" data-a="back"><span>&larr; Back</span></div>`}
-  <div class="phd">${av(u,'l')}<div class="stats"><div><b>${posts.length}</b><span class="mut">posts</span></div><div data-a="flist" data-k="followers" data-u="${id}"><b>${fr.count||0}</b><span class="mut">followers</span></div><div data-a="flist" data-k="following" data-u="${id}"><b>${fg.count||0}</b><span class="mut">following</span></div></div></div>
+  const u=p.data,posts=po.data||[],fl=fol.has(id);PD={posts};
+  v.innerHTML=`${isMe?'':`<div class="row" data-a="back">${ico('back')}<b>${esc(u.username)}</b></div>`}
+  <div class="phd">${av(u,'l')}<div class="stats"><div><b>${posts.length}</b><span>posts</span></div><div data-a="conn" data-u="${id}" data-k="followers"><b>${fr.count||0}</b><span>followers</span></div><div data-a="conn" data-u="${id}" data-k="following"><b>${fg.count||0}</b><span>following</span></div></div></div>
   <div class="pb"><b>${esc(u.full_name||u.username)}</b><div class="mut">@${esc(u.username)}</div><div>${esc(u.bio||'')}</div></div>
-  <div class="pbtn">${isMe?`<button class="btn alt" data-a="edit">Edit profile</button><button class="btn alt" data-a="logout">Logout</button>`
-   :`<button class="btn ${following?'alt':''}" data-a="follow" data-u="${id}" data-f="${following?1:0}">${following?'Following':'Follow'}</button><button class="btn alt" data-a="dm" data-u="${id}">Message</button>`}</div>
-  <div class="grid">${posts.map(x=>`<div data-a="open" data-id="${x.id}">${x.media_type==='video'?`<video src="${esc(x.media_url)}#t=0.1" preload="metadata" muted playsinline></video><span class="tag">${x.is_reel?'Reel':'Video'}</span>`:`<img src="${esc(x.media_url)}" loading="lazy" alt="">`}</div>`).join('')}</div>
-  ${posts.length?'':empty('No posts yet')}`;
+  <div class="pbtn">${isMe?`<button class="btn alt" data-a="edit">Edit profile</button><button class="btn alt" data-a="shareprof">Share profile</button>`:`<button class="btn ${fl?'alt':''}" data-a="follow" data-r="1" data-u="${id}" data-f="${fl?1:0}">${fl?'Following':'Follow'}</button><button class="btn alt" data-a="dm" data-u="${id}">Message</button>`}</div>
+  ${isMe?'<div class="pbtn"><button class="btn alt" data-a="logout">Log out</button></div>':''}
+  <div class="ptabs"><button class="on" data-a="ptab" data-k="grid">${ico('grid')}</button><button data-a="ptab" data-k="reels">${ico('reels')}</button>${isMe?`<button data-a="ptab" data-k="saved">${ico('bookmark')}</button>`:''}</div>
+  <div id="pg" class="grid">${tiles(posts)}</div>${posts.length?'':empty('No posts yet')}`;
 }
-async function toggleFollow(btn){
-  const id=btn.dataset.u,on=btn.dataset.f==='1';btn.disabled=true;
+async function ptab(b){
+  document.querySelectorAll('.ptabs button').forEach(x=>x.classList.toggle('on',x===b));
+  const k=b.dataset.k,pg=$('#pg');let arr;
+  if(k==='saved'){pg.innerHTML=LOADING;const {data}=await sb.from('saves').select('posts(id,media_url,media_type,is_reel)').eq('user_id',me.id);arr=(data||[]).map(x=>x.posts).filter(Boolean);}
+  else arr=k==='reels'?PD.posts.filter(x=>x.is_reel):PD.posts;
+  pg.innerHTML=arr.length?tiles(arr):empty('Nothing here yet');
+}
+async function toggleFollow(b){
+  const id=b.dataset.u,on=b.dataset.f==='1';b.disabled=true;
   const {error}=on?await sb.from('follows').delete().match({follower_id:me.id,following_id:id}):await sb.from('follows').insert({follower_id:me.id,following_id:id});
-  if(error){btn.disabled=false;return toast(error.message);}
-  viewProfile(id);
+  b.disabled=false;if(error)return toast(error.message);
+  if(on)fol.delete(id);else fol.add(id);
+  if(b.dataset.r)return viewProfile(id);
+  b.dataset.f=on?'0':'1';b.textContent=on?'Follow':'Following';b.classList.toggle('alt',!on);
+}
+async function viewConn(id,k){
+  const g=gen,v=$('#view');v.innerHTML=LOADING;
+  const isF=k==='followers',col=isF?'follower_id':'following_id',by=isF?'following_id':'follower_id';
+  const [u,fr,fg,rel]=await Promise.all([sb.from('profiles').select('username').eq('id',id).maybeSingle(),cnt1('following_id',id),cnt1('follower_id',id),sb.from('follows').select(col).eq(by,id)]);
+  const ids=(rel.data||[]).map(x=>x[col]);
+  const ps=ids.length?((await sb.from('profiles').select('id,username,full_name,avatar_url').in('id',ids)).data||[]):[];
+  if(g!==gen)return;
+  const rows=a=>a.map(userRow).join('')||empty(isF?'No followers yet':'Not following anyone yet');
+  v.innerHTML=`<div class="row" data-a="user" data-u="${id}">${ico('back')}<b>${esc(u.data?u.data.username:'')}</b></div>
+  <div class="tabs3"><button class="${isF?'on':''}" data-a="conn" data-u="${id}" data-k="followers">${fr.count||0} followers</button><button class="${isF?'':'on'}" data-a="conn" data-u="${id}" data-k="following">${fg.count||0} following</button></div>
+  <div class="pad"><input id="cq" placeholder="Search" autocapitalize="none"></div><div id="cl2">${rows(ps)}</div>`;
+  $('#cq').oninput=()=>{const q=$('#cq').value.trim().toLowerCase();$('#cl2').innerHTML=rows(ps.filter(p=>p.username.includes(q)||(p.full_name||'').toLowerCase().includes(q)));};
+}
+async function shareProfile(){
+  const url=location.origin+location.pathname+'#u='+encodeURIComponent(prof.username);
+  try{if(navigator.share){await navigator.share({title:'Gramly',url});return;}await navigator.clipboard.writeText(url);toast('Profile link copied');}catch(e){}
 }
 function editProfile(){
-  sheet(`<div class="sh-h">Edit profile</div><div class="pad">
-  <label class="pick" style="padding:16px">Change profile photo<input type="file" id="af" accept="image/*" hidden></label>
-  <input id="ef" placeholder="Name" value="${esc(prof.full_name)}" maxlength="40">
-  <textarea id="eb" placeholder="Bio" maxlength="150">${esc(prof.bio)}</textarea>
-  <button class="btn" id="es">Save</button></div>`);
-  let af=null;
-  $('#af').onchange=e=>{af=e.target.files[0]||null;if(af)toast('Photo selected');};
+  sheet(`<div class="sh-h">Edit profile</div><div class="pad"><label class="pick" style="padding:16px">Change profile photo<input type="file" id="af" accept="image/*" hidden></label><input id="ef" placeholder="Name" value="${esc(prof.full_name)}" maxlength="40"><textarea id="eb" placeholder="Bio" maxlength="150">${esc(prof.bio)}</textarea><button class="btn" id="es">Save</button></div>`);
+  let af=null;$('#af').onchange=e=>{af=e.target.files[0]||null;if(af)toast('Photo selected');};
   $('#es').onclick=async()=>{
     const b=$('#es');b.disabled=true;
     try{
       const upd={full_name:$('#ef').value.trim(),bio:$('#eb').value.trim()};
       if(af){if(af.size>50*1024*1024)throw new Error('Photo is too large');upd.avatar_url=await upl(af,'avatar_');}
-      const {error}=await sb.from('profiles').update(upd).eq('id',me.id);
-      if(error)throw error;
-      await loadProf();closeSheet();viewProfile(me.id);
+      const {error}=await sb.from('profiles').update(upd).eq('id',me.id);if(error)throw error;
+      await loadProf();closeSheet();go('me');
     }catch(e){toast(e.message);b.disabled=false;}
   };
 }
 
-async function followList(id,kind){
-  const isF=kind==='followers',col=isF?'follower_id':'following_id',by=isF?'following_id':'follower_id';
-  sheet(`<div class="sh-h">${isF?'Followers':'Following'}</div><div class="cl" id="fl">Loading...</div>`);
-  const {data,error}=await sb.from('follows').select(col).eq(by,id);
-  const fl=$('#fl');if(!fl)return;
-  if(error)return fl.innerHTML=errBox(error);
-  const ids=data.map(x=>x[col]);
-  if(!ids.length)return fl.innerHTML=empty(isF?'No followers yet':'Not following anyone yet');
-  const {data:ps}=await sb.from('profiles').select('id,username,full_name,avatar_url').in('id',ids);
-  fl.innerHTML=(ps||[]).map(p=>`<div class="row" data-a="user" data-u="${p.id}">${av(p)}<div><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div></div>`).join('');
+/* ---------- explore + notifications ---------- */
+async function viewExplore(){
+  const g=gen,v=$('#view');
+  v.innerHTML=`<div class="pad"><input id="sq" placeholder="Search" autocomplete="off" autocapitalize="none"></div><div id="ex">${LOADING}</div>`;
+  const {data,error}=await sb.from('posts').select('id,media_url,media_type,is_reel,likes(count)').order('created_at',{ascending:false}).limit(60);
+  if(g!==gen)return;
+  const grid=error?errBox(error):data.length?`<div class="grid">${tiles(data)}</div>`:empty('Nothing to explore yet.');
+  $('#ex').innerHTML=grid;
+  let t;$('#sq').oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{
+    const q=$('#sq').value.trim().toLowerCase().replace(/[%,]/g,''),ex=$('#ex');if(!ex)return;
+    if(!q){ex.innerHTML=grid;return;}
+    const {data:ps}=await sb.from('profiles').select('id,username,full_name,avatar_url').ilike('username','%'+q+'%').limit(20);
+    ex.innerHTML=(ps||[]).map(userRow).join('')||empty('No users found');
+  },300);};
 }
-
-/* ---------- search ---------- */
-function searchSheet(mode){
-  sheet(`<div class="sh-h">Search</div><div class="pad"><input id="sq" placeholder="Search users" autocomplete="off" autocapitalize="none"></div><div class="cl" id="sr"></div>`);
-  let t;
-  $('#sq').oninput=()=>{
-    clearTimeout(t);
-    t=setTimeout(async()=>{
-      const q=$('#sq').value.trim().toLowerCase().replace(/[%,]/g,'');
-      const sr=$('#sr');if(!sr)return;
-      if(!q){sr.innerHTML='';return;}
-      const {data}=await sb.from('profiles').select('id,username,full_name,avatar_url').ilike('username','%'+q+'%').limit(20);
-      sr.innerHTML=(data||[]).map(p=>`<div class="row" data-a="${mode}" data-u="${p.id}">${av(p)}<div><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div></div>`).join('')||empty('No users found');
-    },300);
-  };
-  setTimeout(()=>{const s=$('#sq');if(s)s.focus();},60);
+async function loadNotifs(){
+  const th='posts!inner(user_id,media_url,media_type)';
+  const [l,c,f]=await Promise.all([
+    sb.from('likes').select(`created_at,post_id,profiles!likes_user_id_fkey(id,username,avatar_url),${th}`).eq('posts.user_id',me.id).neq('user_id',me.id).order('created_at',{ascending:false}).limit(30),
+    sb.from('comments').select(`created_at,body,post_id,profiles!comments_user_id_fkey(id,username,avatar_url),${th}`).eq('posts.user_id',me.id).neq('user_id',me.id).order('created_at',{ascending:false}).limit(30),
+    sb.from('follows').select('created_at,profiles!follows_follower_id_fkey(id,username,avatar_url)').eq('following_id',me.id).order('created_at',{ascending:false}).limit(30)]);
+  const list=[].concat(
+    (l.data||[]).map(x=>({t:'like',at:x.created_at,p:x.profiles,post:x.posts,id:x.post_id})),
+    (c.data||[]).map(x=>({t:'comment',at:x.created_at,p:x.profiles,post:x.posts,id:x.post_id,body:x.body})),
+    (f.data||[]).map(x=>({t:'follow',at:x.created_at,p:x.profiles}))
+  ).sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,50);
+  return {list,error:l.error||c.error||f.error};
+}
+async function viewNotifs(){
+  const g=gen,v=$('#view');v.innerHTML=LOADING;
+  const {list,error}=await loadNotifs();
+  if(g!==gen)return;
+  LS.set('nseen',new Date().toISOString());const d=$('#nd');if(d)d.style.display='none';
+  if(error&&!list.length)return v.innerHTML=errBox(error);
+  const th=p=>p.media_type==='video'?`<video class="th" src="${esc(p.media_url)}#t=0.1" muted preload="metadata"></video>`:`<img class="th" src="${esc(p.media_url)}" alt="">`;
+  v.innerHTML=`<div class="pt">Notifications</div>`+(list.length?list.map(n=>{
+    const txt=n.t==='like'?'liked your post.':n.t==='comment'?'commented: '+esc(n.body):'started following you.';
+    const f=fol.has(n.p.id)?1:0;
+    return `<div class="row" data-a="${n.t==='follow'?'user':'open'}" data-u="${n.p.id}" data-id="${n.id||''}">${av(n.p)}<div class="f1"><b>${esc(n.p.username)}</b> ${txt} <span class="mut">${ago(n.at)}</span></div>${n.t==='follow'?`<button class="fb ${f?'alt':''}" data-a="follow" data-u="${n.p.id}" data-f="${f}">${f?'Following':'Follow back'}</button>`:th(n.post)}</div>`;
+  }).join(''):empty('No notifications yet.'));
 }
 
 /* ---------- chat ---------- */
 async function viewChat(){
-  const v=$('#view');v.innerHTML=LOADING;
+  const g=gen,v=$('#view');v.innerHTML=LOADING;
   const {data,error}=await sb.from('messages').select('*').or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`).order('created_at',{ascending:false}).limit(300);
-  if(tab!=='chat'||cur.chat)return;
+  if(g!==gen)return;
   if(error)return v.innerHTML=errBox(error);
-  const last={};
-  data.forEach(m=>{const o=m.sender_id===me.id?m.receiver_id:m.sender_id;if(!last[o])last[o]=m;});
-  const ids=Object.keys(last);let ps=[];
-  if(ids.length)ps=(await sb.from('profiles').select('*').in('id',ids)).data||[];
-  const pm={};ps.forEach(p=>{pm[p.id]=p;});
-  if(tab!=='chat'||cur.chat)return;
-  v.innerHTML=`<div class="pad"><button class="btn alt" data-a="search" data-m="dm">New message</button></div>`+
-   (ids.length?ids.map(id=>`<div class="row" data-a="dm" data-u="${id}">${av(pm[id])}<div><b>${esc(pm[id]?pm[id].username:'user')}</b><div class="mut">${esc(last[id].body.slice(0,40))} &middot; ${ago(last[id].created_at)}</div></div></div>`).join(''):empty('No messages yet.'));
+  const last={};data.forEach(m=>{const o=m.sender_id===me.id?m.receiver_id:m.sender_id;if(!last[o])last[o]=m;});
+  const ids=Object.keys(last),pm={};
+  if(ids.length)((await sb.from('profiles').select('*').in('id',ids)).data||[]).forEach(p=>{pm[p.id]=p;});
+  if(g!==gen)return;
+  const rows=a=>a.map(id=>{const un=unread.has(id),m=last[id];return `<div class="row ${un?'':'rd'}" data-a="dm" data-u="${id}">${av(pm[id])}<div class="f1"><div class="un">${un?'<b>':''}${esc(pm[id]?pm[id].username:'user')}${un?'</b>':''}</div><div class="mut">${m.sender_id===me.id?'You: ':''}${esc(m.body.slice(0,40))} &middot; ${ago(m.created_at)}</div></div>${un?'<i class="dot"></i>':''}</div>`;}).join('')||empty('No messages yet. Tap the pencil to start one.');
+  v.innerHTML=`<div class="prow"><b style="font-size:20px;flex:1">${esc(prof.username)}</b><button data-a="compose" aria-label="New message">${ico('compose')}</button></div><div class="pad"><input id="mq" placeholder="Search" autocapitalize="none"></div><div id="ml">${rows(ids)}</div>`;
+  $('#mq').oninput=()=>{const q=$('#mq').value.trim().toLowerCase();$('#ml').innerHTML=rows(ids.filter(id=>pm[id]&&pm[id].username.includes(q)));};
 }
-function addMsg(m){
-  const box=$('#ms');if(!box)return;
-  const d=document.createElement('div');
-  d.className='msg '+(m.sender_id===me.id?'me':'them');d.textContent=m.body;
-  box.appendChild(d);box.scrollTop=box.scrollHeight;
-}
+function addMsg(m){const box=$('#ms');if(!box)return;const d=document.createElement('div');d.className='msg '+(m.sender_id===me.id?'me':'them');d.textContent=m.body;box.appendChild(d);box.scrollTop=box.scrollHeight;}
+function markRead(uid){unread.delete(uid);LS.set('rd_'+uid,new Date().toISOString());badge();}
 async function openChat(uid){
-  const v=$('#view');v.classList.add('fx');cur.chat=uid;v.innerHTML=LOADING;
-  const [pr,mr]=await Promise.all([
-    sb.from('profiles').select('*').eq('id',uid).maybeSingle(),
-    sb.from('messages').select('*').or(`and(sender_id.eq.${me.id},receiver_id.eq.${uid}),and(sender_id.eq.${uid},receiver_id.eq.${me.id})`).order('created_at').limit(300)
-  ]);
-  if(cur.chat!==uid)return;
+  const g=gen,v=$('#view');v.className='fx';cur.chat=uid;v.innerHTML=LOADING;markRead(uid);
+  const [pr,mr]=await Promise.all([sb.from('profiles').select('*').eq('id',uid).maybeSingle(),sb.from('messages').select('*').or(`and(sender_id.eq.${me.id},receiver_id.eq.${uid}),and(sender_id.eq.${uid},receiver_id.eq.${me.id})`).order('created_at').limit(300)]);
+  if(g!==gen)return;
   if(!pr.data)return v.innerHTML=empty('User not found');
   const p=pr.data;
-  v.innerHTML=`<div class="thread"><div class="row hd"><button data-t="chat" aria-label="Back">&larr;</button><span data-a="user" data-u="${uid}" style="display:flex;gap:10px;align-items:center">${av(p,'s')}<b>${esc(p.username)}</b></span></div>
-  <div class="msgs" id="ms"></div>
-  <div class="cin"><input id="mi" placeholder="Message..." autocomplete="off" maxlength="1000"><button class="lnk" id="msd">Send</button></div></div>`;
+  v.innerHTML=`<div class="thread"><div class="row" style="cursor:default"><button data-t="chat" aria-label="Back">${ico('back')}</button><span data-a="user" data-u="${uid}" style="display:flex;gap:10px;align-items:center;cursor:pointer">${av(p,'s')}<b>${esc(p.username)}</b></span></div>
+  <div class="msgs" id="ms"></div><div class="cin"><input id="mi" placeholder="Message..." autocomplete="off" maxlength="1000"><button class="lnk" id="msd">Send</button></div></div>`;
   (mr.data||[]).forEach(addMsg);
-  const send=async()=>{
-    const b=$('#mi').value.trim();if(!b)return;
-    $('#mi').value='';
-    const {data,error}=await sb.from('messages').insert({sender_id:me.id,receiver_id:uid,body:b}).select().single();
-    if(error)return toast(error.message);
-    addMsg(data);
-  };
+  const send=async()=>{const b=$('#mi').value.trim();if(!b)return;$('#mi').value='';const {data,error}=await sb.from('messages').insert({sender_id:me.id,receiver_id:uid,body:b}).select().single();if(error)return toast(error.message);addMsg(data);};
   $('#msd').onclick=send;$('#mi').onkeydown=e=>{if(e.key==='Enter')send();};
+}
+function searchSheet(){
+  sheet(`<div class="sh-h">New message</div><div class="pad"><input id="sq2" placeholder="Search users" autocomplete="off" autocapitalize="none"></div><div class="cl" id="sr"></div>`);
+  let t;$('#sq2').oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{
+    const q=$('#sq2').value.trim().toLowerCase().replace(/[%,]/g,''),sr=$('#sr');if(!sr)return;
+    if(!q){sr.innerHTML='';return;}
+    const {data}=await sb.from('profiles').select('id,username,full_name,avatar_url').ilike('username','%'+q+'%').neq('id',me.id).limit(20);
+    sr.innerHTML=(data||[]).map(p=>`<div class="row" data-a="dm" data-u="${p.id}">${av(p)}<div class="f1"><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div></div>`).join('')||empty('No users found');
+  },300);};
+  setTimeout(()=>{const s=$('#sq2');if(s)s.focus();},60);
 }
 function subRT(){
   if(rt)return;
   rt=sb.channel('msg-'+me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'receiver_id=eq.'+me.id},pl=>{
     const m=pl.new;
-    if(cur.chat===m.sender_id)addMsg(m);
-    else{toast('New message');if(tab==='chat'&&!cur.chat)viewChat();}
+    if(cur.chat===m.sender_id){addMsg(m);markRead(m.sender_id);}
+    else{unread.add(m.sender_id);badge();toast('New message');if(tab==='chat'&&!cur.chat)viewChat();}
   }).subscribe();
 }
 
-/* ---------- click handling ---------- */
+/* ---------- clicks ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a],[data-t]');if(!b||!me||!prof)return;
   if(b.dataset.t)return go(b.dataset.t);
   const d=b.dataset;
   const acts={
-    like:()=>toggleLike(b),
-    cmt:()=>openComments(d.id),
-    user:()=>go('user',d.u),
-    dm:()=>go('dm',d.u),
-    del:()=>delPost(d.id,b),
-    search:()=>searchSheet(d.m||'user'),
-    follow:()=>toggleFollow(b),
-    flist:()=>followList(d.u,d.k),
-    edit:editProfile,
-    logout:logout,
-    open:()=>openPost(d.id),
-    back:()=>go(prev),
-    mute:()=>{b.muted=!b.muted;toast(b.muted?'Sound off':'Sound on');}
+    like:()=>toggleLike(b),save:()=>toggleSave(b),cmt:()=>openComments(d.id),user:()=>go('user',d.u),dm:()=>go('dm',d.u),conn:()=>go('conn',d.u,d.k),
+    del:()=>delPost(d.id,b),follow:()=>toggleFollow(b),edit:()=>editProfile(),logout:()=>logout(),open:()=>openPost(d.id),back:()=>go(prev),
+    story:()=>{sv={gi:+d.i,si:0};showStory();},mkstory:()=>go('create','story'),snext:()=>snext(),sprev:()=>sprev(),sx:()=>closeStory(),sdel:()=>sdel(),
+    cmode:()=>go('create',d.k),ptab:()=>ptab(b),shareprof:()=>shareProfile(),dbl:()=>dbl(b),compose:()=>searchSheet(),rmute:()=>rmute(),
+    rtap:()=>{if(b.paused)b.play();else b.pause();}
   };
   if(acts[d.a])acts[d.a]();
 });
