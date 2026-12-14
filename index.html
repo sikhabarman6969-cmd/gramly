@@ -134,7 +134,8 @@ html[data-th=light]{--bg:#fff;--bd:#dbdbdb;--tx:#111;--mu:#737373;--bt:#efefef}
 [data-th=light] #sheet .sh{background:#fff}[data-th=light] .bar{background:#fffffff2}[data-th=light] .sk{background:#e8e8e8}[data-th=light] .grid>div{background:#eee}
 [data-th=light] .msg.me{color:#fff}[data-th=light] #toast{background:#262626;color:#fff}[data-th=light] .bar .on .av{outline-color:#111}
 #sv,.reel,.rtop{color:#f3f5f7}.grid .tag,.grid .vw{color:#fff}
-.bj{display:inline-grid;place-items:center;min-width:15px;height:15px;border-radius:8px;font:700 9px/1 sans-serif;color:#fff;margin-left:5px;vertical-align:middle;padding:0 3px}
+.bj{display:inline-block;width:18px;height:18px;margin-left:5px;vertical-align:-3px;flex:none;filter:drop-shadow(0 1px 1.5px #0006)}
+.chip{display:inline-flex;align-items:center;gap:2px}.chip .bj{margin:0 6px 0 0;vertical-align:middle}
 .astat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0 12px}
 .astat div{background:var(--bt);border-radius:12px;padding:10px 6px;text-align:center}.astat b{display:block;font-size:18px}.astat span{font-size:11px;color:var(--mu)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
@@ -188,8 +189,20 @@ const ico=(n,f)=>`<svg viewBox="0 0 24 24" class="ic" fill="${f?'currentColor':'
 const av=(p,c)=>p&&p.avatar_url?`<img class="av ${c||''}" src="${esc(p.avatar_url)}" alt="">`:`<div class="av ph ${c||''}">${esc(((p&&p.username)||'?')[0].toUpperCase())}</div>`;
 
 /* ---------- badges + admin ---------- */
-const BDG={gold:['#f5b50a','\u2713','Gold'],blue:['#1d9bf0','\u2713','Blue'],admin:['#e0245e','A','Admin'],developer:['#6228d7','Dev','Developer'],creator:['#ee2a7b','C','Creator'],star:['#f9a825','\u2605','Star']};
-const bdgs=p=>((p&&p.badges)||[]).map(b=>BDG[b]?`<span class="bj" style="background:${BDG[b][0]}" title="${BDG[b][2]}">${BDG[b][1]}</span>`:'').join('');
+const SEAL=(()=>{let d='';for(let i=0;i<=160;i++){const t=i/160*Math.PI*2,r=9.6+1.15*Math.cos(8*t);d+=(i?'L':'M')+(12+r*Math.cos(t)).toFixed(2)+' '+(12+r*Math.sin(t)).toFixed(2);}return d+'Z';})();
+const BDG={
+ gold:['#ffe27a,#eea100','chk','Gold'],blue:['#4fc0ff,#0f68e0','chk','Blue'],
+ admin:['#ff6f91,#c8124f','shield','Admin'],developer:['#a77bff,#5127d1','code','Developer'],
+ creator:['#ff9a62,#dc1f7a','spark','Creator'],star:['#ffe066,#ff8a00','star','Star']};
+const GLY={
+ chk:'<path d="M7.4 12.6l3.1 3.1 6.2-6.7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+ shield:'<path d="M12 6.3l4.6 1.7v3.7c0 2.8-1.9 4.7-4.6 5.9-2.7-1.2-4.6-3.1-4.6-5.9V8z" fill="#fff"/><path d="M9.9 12l1.5 1.5 2.9-3" fill="none" stroke="#c8124f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ code:'<path d="M10.2 8.8L7 12l3.2 3.2M13.8 8.8L17 12l-3.2 3.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+ spark:'<path d="M12 6.2l1.7 4.1 4.1 1.7-4.1 1.7-1.7 4.1-1.7-4.1-4.1-1.7 4.1-1.7z" fill="#fff"/>',
+ star:'<path d="M12 6.4l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-1.9-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z" fill="#fff" stroke="#fff" stroke-width=".6" stroke-linejoin="round"/>'};
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+Object.keys(BDG).map(k=>{const c=BDG[k][0].split(',');return `<linearGradient id="bg-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`;}).join('')+'</defs></svg>');
+const bj=k=>BDG[k]?`<svg class="bj" viewBox="0 0 24 24" role="img" aria-label="${BDG[k][2]}"><title>${BDG[k][2]}</title><path d="${SEAL}" fill="url(#bg-${k})"/><path d="${SEAL}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".5"/>${GLY[BDG[k][1]]}</svg>`:'';
+const bdgs=p=>((p&&p.badges)||[]).map(bj).join('');
 const isAdmin=()=>!!(prof&&(prof.badges||[]).includes('admin'));
 let AB=null,ABU=null,AQT=null;
 async function adminPanel(){
@@ -217,7 +230,7 @@ async function adminUsers(q){
 function abEdit(id){
   const u=(ABU||[]).find(x=>x.id===id);if(!u)return;
   AB={id,set:new Set(u.badges||[]),name:u.username};
-  sheet(`<div class="sh-h">Badges: @${esc(u.username)}</div><div class="pad"><div class="chips">${Object.keys(BDG).map(k=>`<button class="chip ${AB.set.has(k)?'on':''}" data-a="abtg" data-k="${k}">${BDG[k][2]}</button>`).join('')}</div><button class="btn" data-a="absave">Save</button><button class="btn alt" data-a="admin">Back</button></div>`);
+  sheet(`<div class="sh-h">Badges: @${esc(u.username)}</div><div class="pad"><div class="chips">${Object.keys(BDG).map(k=>`<button class="chip ${AB.set.has(k)?'on':''}" data-a="abtg" data-k="${k}">${bj(k)}${BDG[k][2]}</button>`).join('')}</div><button class="btn" data-a="absave">Save</button><button class="btn alt" data-a="admin">Back</button></div>`);
 }
 async function abSave(b){
   if(!AB)return;b.disabled=true;
@@ -354,7 +367,7 @@ function play(x,reel){x.muted=reel?muted:true;x.play().catch(()=>{x.muted=true;i
 /* ---------- stories ---------- */
 const rk=g=>g.p.id===me.id?0:fol.has(g.p.id)?1:2;
 async function loadStories(){
-  const {data}=await sb.from('stories').select('*, profiles!stories_user_id_fkey(id,username,avatar_url)').gt('created_at',since()).order('created_at');
+  const {data}=await sb.from('stories').select('*, profiles!stories_user_id_fkey(id,username,avatar_url,badges)').gt('created_at',since()).order('created_at');
   const m={};(data||[]).forEach(s=>{(m[s.user_id]=m[s.user_id]||{p:s.profiles,items:[]}).items.push(s);});
   SG=Object.values(m).sort((a,b)=>rk(a)-rk(b));
 }
@@ -372,7 +385,7 @@ function showStory(){
   const foot=mine&&g.hl?`<div class="sf"><span class="f1"></span><button class="act" data-a="hdel">${ico('more',1)}<span>Delete highlight</span></button></div>`:mine?`<div class="sf"><button class="act" data-a="sviews"><span class="stk" id="vk"></span><span id="vc">Activity</span></button><span class="f1"></span><button class="act" data-a="sdel">${ico('more',1)}<span>Delete</span></button></div>`
    :`<div class="sf"><input id="sr" placeholder="Send message" maxlength="300" autocomplete="off"><button data-a="slike" class="${liked?'on':''}">${ico('heart',liked)}</button><button data-a="ssend">${ico('send')}</button></div>`;
   d.innerHTML=`<div class="sbar">${g.items.map((x,i)=>`<i class="${i<sv.si?'f':''}"><b${i===sv.si?' class="run"':''}></b></i>`).join('')}</div>
-  <div class="shd">${av(g.p)}<b>${esc(g.p.username)}</b><span class="mut">${ago(s.created_at)}</span><button data-a="sx">${ico('x')}</button></div>
+  <div class="shd">${av(g.p)}<b>${esc(g.p.username)}</b>${bdgs(g.p)}<span class="mut">${ago(s.created_at)}</span><button data-a="sx">${ico('x')}</button></div>
   ${s.media_type==='video'?`<video class="sm" src="${esc(s.media_url)}" playsinline></video>`:`<img class="sm" src="${esc(s.media_url)}" alt="">`}<div class="tl" data-a="sprev"></div><div class="tr" data-a="snext"></div>${foot}`;
   const seen=LS.get('seen',[]);if(!seen.includes(s.id)){seen.push(s.id);LS.set('seen',seen.slice(-500));}
   if(g.hl){}else if(mine)loadViews(s.id);else sb.from('story_views').upsert({story_id:s.id,user_id:me.id},{onConflict:'story_id,user_id',ignoreDuplicates:true}).then(()=>{},()=>{});
@@ -381,7 +394,7 @@ function showStory(){
   else sv.t=setTimeout(snext,5000);
 }
 function loadViews(id){
-  sb.from('story_views').select('profiles!story_views_user_id_fkey(id,username,avatar_url)').eq('story_id',id).then(({data,error})=>{
+  sb.from('story_views').select('profiles!story_views_user_id_fkey(id,username,avatar_url,badges)').eq('story_id',id).then(({data,error})=>{
     if(error||!sv||sv.cur!==id)return;
     sv.v=(data||[]).map(r=>r.profiles).filter(Boolean);
     const k=$('#vk'),c=$('#vc');if(!k)return;
@@ -395,7 +408,7 @@ function spause(p){
 function sviews(){
   const old=$('#vp');if(old){old.remove();return spause(false);}
   const p=document.createElement('div');p.id='vp';p.className='vp';
-  p.innerHTML='<div class="pt">Viewers</div>'+(sv.v.length?sv.v.map(x=>`<div class="row">${av(x)}<b>${esc(x.username)}</b></div>`).join(''):'<div class="mid">No views yet</div>');
+  p.innerHTML='<div class="pt">Viewers</div>'+(sv.v.length?sv.v.map(x=>`<div class="row">${av(x)}<b>${esc(x.username)}</b>${bdgs(x)}</div>`).join(''):'<div class="mid">No views yet</div>');
   $('#sv').appendChild(p);spause(true);
 }
 function ssend(){
@@ -425,26 +438,26 @@ async function sdel(){
 }
 
 /* ---------- posts ---------- */
-const POSTQ='*, profiles!posts_user_id_fkey(id,username,avatar_url), likes(user_id), comments(count), saves(user_id)';
+const POSTQ='*, profiles!posts_user_id_fkey(id,username,avatar_url,badges), likes(user_id), comments(count), saves(user_id)';
 const cnt=p=>(p.comments&&p.comments[0]&&p.comments[0].count)||0;
 function postCard(p){
   const lk=p.likes.some(l=>l.user_id===me.id),sa=p.saves.length>0,w=p.profiles;
   const m=p.media_type==='video'?`<video src="${esc(p.media_url)}" controls loop muted playsinline preload="metadata"></video>`:`<img src="${esc(p.media_url)}" loading="lazy" decoding="async" alt="">`;
-  return `<article class="post"><div class="prow"><span class="pl" data-a="user" data-u="${w.id}">${av(w,'s')}<b>${esc(w.username)}</b></span><span class="mut">${ago(p.created_at)}</span>${p.user_id===me.id?`<button data-a="pmenu" data-id="${p.id}" aria-label="Options">${ico('more',1)}</button>`:''}</div>
+  return `<article class="post"><div class="prow"><span class="pl" data-a="user" data-u="${w.id}">${av(w,'s')}<b>${esc(w.username)}</b>${bdgs(w)}</span><span class="mut">${ago(p.created_at)}</span>${p.user_id===me.id?`<button data-a="pmenu" data-id="${p.id}" aria-label="Options">${ico('more',1)}</button>`:''}</div>
   <div class="med" data-a="dbl">${m}<i class="burst">${ico('heart',1)}</i></div>
   <div class="acts"><button data-a="like" data-id="${p.id}" class="${lk?'on':''}">${ico('heart',lk)}<span class="lc">${p.likes.length}</span></button><button data-a="cmt" data-id="${p.id}">${ico('chat')}<span>${cnt(p)}</span></button><button data-a="sharep" data-id="${p.id}">${ico('send')}</button><button class="r ${sa?'on':''}" data-a="save" data-id="${p.id}">${ico('bookmark',sa)}</button></div>
-  <button class="vc lk2" data-a="likers" data-id="${p.id}"${p.likes.length?'':' hidden'}>${p.likes.length} ${p.likes.length===1?'like':'likes'}</button>${p.caption?`<div class="cap"><b>${esc(w.username)}</b> ${rich(p.caption)}</div>`:''}<button class="vc" data-a="cmt" data-id="${p.id}">View all ${cnt(p)} comments</button></article>`;
+  <button class="vc lk2" data-a="likers" data-id="${p.id}"${p.likes.length?'':' hidden'}>${p.likes.length} ${p.likes.length===1?'like':'likes'}</button>${p.caption?`<div class="cap"><b>${esc(w.username)}</b>${bdgs(w)} ${rich(p.caption)}</div>`:''}<button class="vc" data-a="cmt" data-id="${p.id}">View all ${cnt(p)} comments</button></article>`;
 }
 async function viewHome(){
   const g=gen,v=$('#view');v.innerHTML=LOADING;
   let q=sb.from('posts').select(POSTQ).eq('is_reel',false).order('created_at',{ascending:false}).limit(25);
   if(HT==='fol')q=q.in('user_id',[...fol,me.id]);
-  const [po,sg]=await Promise.all([q,sb.from('profiles').select('id,username,full_name,avatar_url').neq('id',me.id).order('created_at',{ascending:false}).limit(30),loadStories()]);
+  const [po,sg]=await Promise.all([q,sb.from('profiles').select('id,username,full_name,avatar_url,badges').neq('id',me.id).order('created_at',{ascending:false}).limit(30),loadStories()]);
   if(g!==gen)return;
   if(po.error)return v.innerHTML=errBox(po.error);
   SUG=(sg.data||[]).filter(u=>!fol.has(u.id)).slice(0,10);
   const tabs='';
-  const sug=(SUG.length&&!LS.get('nosug',false))?`<div class="sug"><h4>Suggested for you</h4><div class="sugl">${SUG.map(u=>`<div class="sc"><span data-a="user" data-u="${u.id}" style="display:contents">${av(u)}<b>${esc(u.username)}</b></span><div class="mut">${esc(u.full_name||'New on Gramly')}</div><button class="fb" data-a="follow" data-u="${u.id}" data-f="0">Follow</button></div>`).join('')}</div></div>`:'';
+  const sug=(SUG.length&&!LS.get('nosug',false))?`<div class="sug"><h4>Suggested for you</h4><div class="sugl">${SUG.map(u=>`<div class="sc"><span data-a="user" data-u="${u.id}" style="display:contents">${av(u)}<div style="display:flex;align-items:center;max-width:130px"><b style="min-width:0">${esc(u.username)}</b>${bdgs(u)}</div></span><div class="mut">${esc(u.full_name||'New on Gramly')}</div><button class="fb" data-a="follow" data-u="${u.id}" data-f="0">Follow</button></div>`).join('')}</div></div>`:'';
   const none=HT==='fol'?empty('Follow people to see their posts here.<br><button class="btn" data-t="explore">Find people</button>'):empty('No posts yet. Tap + to share the first one.');
   v.innerHTML=`<div class="ptr" id="ptr">Release to refresh</div>`+storyRow()+tabs+(po.data.length?po.data.slice(0,2).map(postCard).join('')+sug+po.data.slice(2).map(postCard).join(''):sug+none);
   watch('.post .med',.6,false);
@@ -470,10 +483,10 @@ function dbl(m){
 async function openComments(pid){
   sheet(`<div class="sh-h">Comments</div><div class="cl" id="cl">${LOADING}</div><div class="cin"><input id="ci" placeholder="Add a comment..." maxlength="300"><button class="lnk" id="cs">Post</button></div>`);
   const load=async()=>{
-    const q=x=>sb.from('comments').select('*, profiles!comments_user_id_fkey(username,avatar_url)'+x).eq('post_id',pid).order('created_at');
+    const q=x=>sb.from('comments').select('*, profiles!comments_user_id_fkey(username,avatar_url,badges)'+x).eq('post_id',pid).order('created_at');
     let r=await q(', comment_likes(user_id)');if(r.error)r=await q('');
     const cl=$('#cl');if(!cl)return;const data=r.data||[];
-    cl.innerHTML=r.error?errBox(r.error):data.length?data.map(c=>{const ls=c.comment_likes||[],lk=ls.some(l=>l.user_id===me.id);return `<div class="cm">${av(c.profiles,'s')}<div class="cb"><b>${esc(c.profiles.username)}</b> ${rich(c.body)}<div class="mut">${ago(c.created_at)} &middot; <span class="lnk2" data-a="creply" data-n="${esc(c.profiles.username)}">Reply</span>${c.user_id===me.id?` &middot; <span class="lnk2" data-a="cdel" data-id="${c.id}">Delete</span>`:''}</div></div><button class="ck ${lk?'on':''}" data-a="clk" data-id="${c.id}">${ico('heart',lk)}<span>${ls.length||''}</span></button></div>`;}).join(''):empty('No comments yet.');
+    cl.innerHTML=r.error?errBox(r.error):data.length?data.map(c=>{const ls=c.comment_likes||[],lk=ls.some(l=>l.user_id===me.id);return `<div class="cm">${av(c.profiles,'s')}<div class="cb"><b>${esc(c.profiles.username)}</b>${bdgs(c.profiles)} ${rich(c.body)}<div class="mut">${ago(c.created_at)} &middot; <span class="lnk2" data-a="creply" data-n="${esc(c.profiles.username)}">Reply</span>${c.user_id===me.id?` &middot; <span class="lnk2" data-a="cdel" data-id="${c.id}">Delete</span>`:''}</div></div><button class="ck ${lk?'on':''}" data-a="clk" data-id="${c.id}">${ico('heart',lk)}<span>${ls.length||''}</span></button></div>`;}).join(''):empty('No comments yet.');
     cl.scrollTop=cl.scrollHeight;
   };
   CMT={load};load();
@@ -502,12 +515,12 @@ async function editCap(id){
     if(error)return toast(error.message);if(!u||!u.length)return toast('Could not edit. Run the new SQL first.');
     closeSheet();toast('Caption updated');
     const a=document.querySelector('.post [data-a="pmenu"][data-id="'+id+'"]');
-    if(a){const art=a.closest('.post');let c=art.querySelector('.cap');if(!c){c=document.createElement('div');c.className='cap';art.querySelector('.vc:last-child').before(c);}c.innerHTML=t?`<b>${esc(prof.username)}</b> ${rich(t)}`:'';if(!t)c.remove();}
+    if(a){const art=a.closest('.post');let c=art.querySelector('.cap');if(!c){c=document.createElement('div');c.className='cap';art.querySelector('.vc:last-child').before(c);}c.innerHTML=t?`<b>${esc(prof.username)}</b>${bdgs(prof)} ${rich(t)}`:'';if(!t)c.remove();}
   };
 }
 async function likersSheet(id){
   sheet(`<div class="sh-h">Likes</div><div class="cl" id="lkl">${LOADING}</div>`);
-  const {data,error}=await sb.from('likes').select('profiles!likes_user_id_fkey(id,username,full_name,avatar_url)').eq('post_id',id);
+  const {data,error}=await sb.from('likes').select('profiles!likes_user_id_fkey(id,username,full_name,avatar_url,badges)').eq('post_id',id);
   const l=$('#lkl');if(!l)return;
   l.innerHTML=error?errBox(error):(data||[]).map(x=>x.profiles).filter(Boolean).map(userRow).join('')||empty('No likes yet');
 }
@@ -517,7 +530,7 @@ function reelCard(p){
   const lk=p.likes.some(l=>l.user_id===me.id),sa=p.saves.length>0,w=p.profiles;
   return `<section class="reel"><video src="${esc(p.media_url)}" loop playsinline preload="metadata" data-a="rtap"></video>
   <div class="rside"><button data-a="like" data-id="${p.id}" class="${lk?'on':''}">${ico('heart',lk)}<span class="lc">${p.likes.length}</span></button><button data-a="cmt" data-id="${p.id}">${ico('chat')}<span>${cnt(p)}</span></button><button data-a="save" data-id="${p.id}" class="${sa?'on':''}">${ico('bookmark',sa)}</button></div>
-  <div class="rinfo"><div class="ru"><span data-a="user" data-u="${w.id}">${av(w,'s')}<b>${esc(w.username)}</b></span>${w.id===me.id||fol.has(w.id)?'':`<button class="fb out" data-a="follow" data-u="${w.id}" data-f="0">Follow</button>`}</div><div>${esc(p.caption||'')}</div></div></section>`;
+  <div class="rinfo"><div class="ru"><span data-a="user" data-u="${w.id}">${av(w,'s')}<b>${esc(w.username)}</b>${bdgs(w)}</span>${w.id===me.id||fol.has(w.id)?'':`<button class="fb out" data-a="follow" data-u="${w.id}" data-f="0">Follow</button>`}</div><div>${esc(p.caption||'')}</div></div></section>`;
 }
 async function viewReels(){
   const g=gen,v=$('#view');v.className='fx';v.innerHTML=LOADING;
@@ -570,7 +583,7 @@ function viewCreate(m){
 
 /* ---------- profile ---------- */
 const tiles=(arr)=>arr.map(x=>`<div data-a="open" data-id="${x.id}">${x.media_type==='video'?`<video src="${esc(x.media_url)}#t=0.1" preload="metadata" muted playsinline></video><span class="tag">${ico('play',1)}</span>`:`<img src="${esc(x.media_url)}" loading="lazy" decoding="async" alt="">`}${x.likes?`<span class="vw">${ico('heart',1)}${(x.likes[0]&&x.likes[0].count)||0}</span>`:''}</div>`).join('');
-const userRow=p=>{const f=fol.has(p.id)?1:0;return `<div class="row" data-a="user" data-u="${p.id}">${av(p)}<div class="f1"><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div>${p.id===me.id?'':`<button class="fb ${f?'alt':''}" data-a="follow" data-u="${p.id}" data-f="${f}">${f?'Following':'Follow'}</button>`}</div>`;};
+const userRow=p=>{const f=fol.has(p.id)?1:0;return `<div class="row" data-a="user" data-u="${p.id}">${av(p)}<div class="f1"><b>${esc(p.username)}</b>${bdgs(p)}<div class="mut">${esc(p.full_name||'')}</div></div>${p.id===me.id?'':`<button class="fb ${f?'alt':''}" data-a="follow" data-u="${p.id}" data-f="${f}">${f?'Following':'Follow'}</button>`}</div>`;};
 const cnt1=(col,id)=>sb.from('follows').select('*',{count:'exact',head:true}).eq(col,id);
 async function viewProfile(id){
   const g=gen,v=$('#view');v.innerHTML=LOADING;const isMe=id===me.id;
@@ -620,7 +633,7 @@ function noteSheet(){
 function settingsSheet(){
   const row=(l,a)=>`<div class="row" data-a="${a}"><div class="f1">${l}</div></div>`;
   const tg=(l,k)=>{const o=LS.get(k,false);return `<div class="row" data-a="tog" data-k="${k}"><div class="f1">${l}</div><span class="fb ${o?'':'alt'}" style="padding:5px 14px">${o?'On':'Off'}</span></div>`;};
-  sheet(`<div class="sh-h">Settings</div><div class="cl">${isAdmin()?row('Admin panel','admin'):''}${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Light theme','light')}${tg('Hide suggested users','nosug')}${pushRow()}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v7<br>${esc(me.email||'')}</div></div>`);
+  sheet(`<div class="sh-h">Settings</div><div class="cl">${isAdmin()?row('Admin panel','admin'):''}${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Light theme','light')}${tg('Hide suggested users','nosug')}${pushRow()}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v9<br>${esc(me.email||'')}</div></div>`);
 }
 function pwSheet(){
   sheet(`<div class="sh-h">Change password</div><div class="pad"><input id="pw" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password"><button class="btn" id="pws">Save</button></div>`);
@@ -648,12 +661,12 @@ async function toggleFollow(b){
 async function viewConn(id,k){
   const g=gen,v=$('#view');v.innerHTML=LOADING;
   const isF=k==='followers',col=isF?'follower_id':'following_id',by=isF?'following_id':'follower_id';
-  const [u,fr,fg,rel]=await Promise.all([sb.from('profiles').select('username').eq('id',id).maybeSingle(),cnt1('following_id',id),cnt1('follower_id',id),sb.from('follows').select(col).eq(by,id)]);
+  const [u,fr,fg,rel]=await Promise.all([sb.from('profiles').select('username,badges').eq('id',id).maybeSingle(),cnt1('following_id',id),cnt1('follower_id',id),sb.from('follows').select(col).eq(by,id)]);
   const ids=(rel.data||[]).map(x=>x[col]);
-  const ps=ids.length?((await sb.from('profiles').select('id,username,full_name,avatar_url').in('id',ids)).data||[]):[];
+  const ps=ids.length?((await sb.from('profiles').select('id,username,full_name,avatar_url,badges').in('id',ids)).data||[]):[];
   if(g!==gen)return;
   const rows=a=>a.map(userRow).join('')||empty(isF?'No followers yet':'Not following anyone yet');
-  v.innerHTML=`<div class="row" data-a="user" data-u="${id}">${ico('back')}<b>${esc(u.data?u.data.username:'')}</b></div>
+  v.innerHTML=`<div class="row" data-a="user" data-u="${id}">${ico('back')}<b>${esc(u.data?u.data.username:'')}</b>${bdgs(u.data)}</div>
   <div class="tabs3"><button class="${isF?'on':''}" data-a="conn" data-u="${id}" data-k="followers">${fr.count||0} followers</button><button class="${isF?'':'on'}" data-a="conn" data-u="${id}" data-k="following">${fg.count||0} following</button></div>
   <div class="pad"><input id="cq" placeholder="Search" autocapitalize="none"></div><div id="cl2">${rows(ps)}</div>`;
   $('#cq').oninput=()=>{const q=$('#cq').value.trim().toLowerCase();$('#cl2').innerHTML=rows(ps.filter(p=>p.username.includes(q)||(p.full_name||'').toLowerCase().includes(q)));};
@@ -688,7 +701,7 @@ async function viewExplore(){
     const q=$('#sq').value.trim().toLowerCase().replace(/[%,]/g,''),ex=$('#ex');if(!ex)return;
     if(!q){ex.innerHTML=grid;return;}
     if(q[0]==='#'){const {data:hp}=await sb.from('posts').select('id,media_url,media_type,is_reel,likes(count)').ilike('caption','%'+q+'%').order('created_at',{ascending:false}).limit(60);ex.innerHTML=(hp&&hp.length)?`<div class="grid">${tiles(hp)}</div>`:empty('No posts with '+esc(q));return;}
-    const {data:ps}=await sb.from('profiles').select('id,username,full_name,avatar_url').ilike('username','%'+q+'%').limit(20);
+    const {data:ps}=await sb.from('profiles').select('id,username,full_name,avatar_url,badges').ilike('username','%'+q+'%').limit(20);
     ex.innerHTML=(ps||[]).map(userRow).join('')||empty('No users found');
   },300);};
   if(XQ){$('#sq').value=XQ;XQ='';$('#sq').oninput();}
@@ -696,9 +709,9 @@ async function viewExplore(){
 async function loadNotifs(){
   const th='posts!inner(user_id,media_url,media_type)';
   const [l,c,f]=await Promise.all([
-    sb.from('likes').select(`created_at,post_id,profiles!likes_user_id_fkey(id,username,avatar_url),${th}`).eq('posts.user_id',me.id).neq('user_id',me.id).order('created_at',{ascending:false}).limit(30),
-    sb.from('comments').select(`created_at,body,post_id,profiles!comments_user_id_fkey(id,username,avatar_url),${th}`).eq('posts.user_id',me.id).neq('user_id',me.id).order('created_at',{ascending:false}).limit(30),
-    sb.from('follows').select('created_at,profiles!follows_follower_id_fkey(id,username,avatar_url)').eq('following_id',me.id).order('created_at',{ascending:false}).limit(30)]);
+    sb.from('likes').select(`created_at,post_id,profiles!likes_user_id_fkey(id,username,avatar_url,badges),${th}`).eq('posts.user_id',me.id).neq('user_id',me.id).order('created_at',{ascending:false}).limit(30),
+    sb.from('comments').select(`created_at,body,post_id,profiles!comments_user_id_fkey(id,username,avatar_url,badges),${th}`).eq('posts.user_id',me.id).neq('user_id',me.id).order('created_at',{ascending:false}).limit(30),
+    sb.from('follows').select('created_at,profiles!follows_follower_id_fkey(id,username,avatar_url,badges)').eq('following_id',me.id).order('created_at',{ascending:false}).limit(30)]);
   const list=[].concat(
     (l.data||[]).map(x=>({t:'like',at:x.created_at,p:x.profiles,post:x.posts,id:x.post_id})),
     (c.data||[]).map(x=>({t:'comment',at:x.created_at,p:x.profiles,post:x.posts,id:x.post_id,body:x.body})),
@@ -716,7 +729,7 @@ async function viewNotifs(){
   v.innerHTML=`<div class="pt">Notifications</div>`+(list.length?list.map(n=>{
     const txt=n.t==='like'?'liked your post.':n.t==='comment'?'commented: '+esc(n.body):'started following you.';
     const f=fol.has(n.p.id)?1:0;
-    return `<div class="row" data-a="${n.t==='follow'?'user':'open'}" data-u="${n.p.id}" data-id="${n.id||''}">${av(n.p)}<div class="f1"><b>${esc(n.p.username)}</b> ${txt} <span class="mut">${ago(n.at)}</span></div>${n.t==='follow'?`<button class="fb ${f?'alt':''}" data-a="follow" data-u="${n.p.id}" data-f="${f}">${f?'Following':'Follow back'}</button>`:th(n.post)}</div>`;
+    return `<div class="row" data-a="${n.t==='follow'?'user':'open'}" data-u="${n.p.id}" data-id="${n.id||''}">${av(n.p)}<div class="f1"><b>${esc(n.p.username)}</b>${bdgs(n.p)} ${txt} <span class="mut">${ago(n.at)}</span></div>${n.t==='follow'?`<button class="fb ${f?'alt':''}" data-a="follow" data-u="${n.p.id}" data-f="${f}">${f?'Following':'Follow back'}</button>`:th(n.post)}</div>`;
   }).join(''):empty('No notifications yet.'));
 }
 
@@ -730,8 +743,8 @@ async function viewChat(){
   const ids=Object.keys(last),pm={};
   if(ids.length)((await sb.from('profiles').select('*').in('id',ids)).data||[]).forEach(p=>{pm[p.id]=p;});
   if(g!==gen)return;
-  const rows=a=>a.map(id=>{const un=unread.has(id),m=last[id];return `<div class="row ${un?'':'rd'}" data-a="dm" data-u="${id}">${av(pm[id])}<div class="f1"><div class="un">${un?'<b>':''}${esc(pm[id]?pm[id].username:'user')}${un?'</b>':''}</div><div class="mut">${m.sender_id===me.id?'You: ':''}${esc(bt(m.body).slice(0,40))} &middot; ${ago(m.created_at)}</div></div>${un?'<i class="dot"></i>':''}</div>`;}).join('')||empty('No messages yet. Tap the pencil to start one.');
-  v.innerHTML=`<div class="prow"><b style="font-size:20px;flex:1">${esc(prof.username)}</b><button data-a="compose" aria-label="New message">${ico('compose')}</button></div><div class="pad"><input id="mq" placeholder="Search" autocapitalize="none"></div><div id="ml">${rows(ids)}</div>`;
+  const rows=a=>a.map(id=>{const un=unread.has(id),m=last[id];return `<div class="row ${un?'':'rd'}" data-a="dm" data-u="${id}">${av(pm[id])}<div class="f1"><div class="un">${un?'<b>':''}${esc(pm[id]?pm[id].username:'user')}${un?'</b>':''}${bdgs(pm[id])}</div><div class="mut">${m.sender_id===me.id?'You: ':''}${esc(bt(m.body).slice(0,40))} &middot; ${ago(m.created_at)}</div></div>${un?'<i class="dot"></i>':''}</div>`;}).join('')||empty('No messages yet. Tap the pencil to start one.');
+  v.innerHTML=`<div class="prow"><b style="font-size:20px;flex:1">${esc(prof.username)}${bdgs(prof)}</b><button data-a="compose" aria-label="New message">${ico('compose')}</button></div><div class="pad"><input id="mq" placeholder="Search" autocapitalize="none"></div><div id="ml">${rows(ids)}</div>`;
   $('#mq').oninput=()=>{const q=$('#mq').value.trim().toLowerCase();$('#ml').innerHTML=rows(ids.filter(id=>pm[id]&&pm[id].username.includes(q)));};
 }
 function addMsg(m,q){const box=$('#ms');if(!box)return;const d=document.createElement('div');const pm=POSTRE.exec(m.body),md=MEDRE.exec(m.body),mine=m.sender_id===me.id;d.className='msg '+(mine?'me':'them')+(pm?' pc':'')+(md?' mm':'');if(pm){d.dataset.a='open';d.dataset.id=pm[1];d.innerHTML=ico('grid')+'<span>Shared a post. Tap to view</span>';}else if(md){const e=document.createElement(md[1]==='img'?'img':'video');e.src=md[2];if(md[1]==='vid'){e.controls=true;e.playsInline=true;e.preload='metadata';}else e.loading='lazy';d.appendChild(e);}else d.textContent=m.body;if(mine&&!pm&&m.id&&!(md&&md[1]==='vid')){d.dataset.a='mact';d.dataset.mid=m.id;}d.dataset.mi=m.id;if(m.read_at)d.dataset.rd=1;box.appendChild(d);box.scrollTop=box.scrollHeight;if(!q)updSeen();}
@@ -743,7 +756,7 @@ async function openChat(uid){
   if(g!==gen)return;
   if(!pr.data)return v.innerHTML=empty('User not found');
   const p=pr.data;
-  v.innerHTML=`<div class="thread"><div class="row" style="cursor:default"><button data-t="chat" aria-label="Back">${ico('back')}</button><span data-a="user" data-u="${uid}" style="display:flex;gap:10px;align-items:center;cursor:pointer">${av(p,'s')}<b>${esc(p.username)}</b></span><span class="mut" id="tp"></span></div>
+  v.innerHTML=`<div class="thread"><div class="row" style="cursor:default"><button data-t="chat" aria-label="Back">${ico('back')}</button><span data-a="user" data-u="${uid}" style="display:flex;gap:10px;align-items:center;cursor:pointer">${av(p,'s')}<b>${esc(p.username)}</b>${bdgs(p)}</span><span class="mut" id="tp"></span></div>
   <div class="msgs" id="ms"></div><div class="cin"><label class="ml">${ico('image')}<input type="file" id="mf" accept="image/*,video/*" hidden></label><input id="mi" placeholder="Message..." autocomplete="off" maxlength="1000"><button class="lnk" id="msd">Send</button></div></div>`;
   (mr.data||[]).forEach(m=>addMsg(m,1));updSeen();
   const send=async()=>{const b=$('#mi').value.trim();if(!b)return;$('#mi').value='';const {data,error}=await sb.from('messages').insert({sender_id:me.id,receiver_id:uid,body:b}).select().single();if(error)return toast(error.message);addMsg(data);};
@@ -755,9 +768,9 @@ async function openChat(uid){
 }
 async function shareSheet(id){
   sheet(`<div class="sh-h">Share to</div><div class="pad"><input id="sq3" placeholder="Search users" autocomplete="off" autocapitalize="none"></div><div class="cl" id="sr3">${LOADING}</div>`);
-  const list=a=>{const r=$('#sr3');if(r)r.innerHTML=a.length?a.map(p=>`<div class="row" data-a="sendp" data-u="${p.id}" data-id="${id}">${av(p)}<div class="f1"><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div><span class="lnk">Send</span></div>`).join(''):empty('No users found');};
-  const ids=[...fol];const f=ids.length?await sb.from('profiles').select('id,username,full_name,avatar_url').in('id',ids).limit(30):{data:[]};list(f.data||[]);
-  let t;$('#sq3').oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{const q=$('#sq3').value.trim().toLowerCase().replace(/[%,]/g,'');if(!q)return list(f.data||[]);const {data}=await sb.from('profiles').select('id,username,full_name,avatar_url').ilike('username','%'+q+'%').neq('id',me.id).limit(20);list(data||[]);},300);};
+  const list=a=>{const r=$('#sr3');if(r)r.innerHTML=a.length?a.map(p=>`<div class="row" data-a="sendp" data-u="${p.id}" data-id="${id}">${av(p)}<div class="f1"><b>${esc(p.username)}</b>${bdgs(p)}<div class="mut">${esc(p.full_name||'')}</div></div><span class="lnk">Send</span></div>`).join(''):empty('No users found');};
+  const ids=[...fol];const f=ids.length?await sb.from('profiles').select('id,username,full_name,avatar_url,badges').in('id',ids).limit(30):{data:[]};list(f.data||[]);
+  let t;$('#sq3').oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{const q=$('#sq3').value.trim().toLowerCase().replace(/[%,]/g,'');if(!q)return list(f.data||[]);const {data}=await sb.from('profiles').select('id,username,full_name,avatar_url,badges').ilike('username','%'+q+'%').neq('id',me.id).limit(20);list(data||[]);},300);};
 }
 async function sendPost(b){
   const {error}=await sb.from('messages').insert({sender_id:me.id,receiver_id:b.dataset.u,body:'[post:'+b.dataset.id+']'});
@@ -768,8 +781,8 @@ function searchSheet(){
   let t;$('#sq2').oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{
     const q=$('#sq2').value.trim().toLowerCase().replace(/[%,]/g,''),sr=$('#sr');if(!sr)return;
     if(!q){sr.innerHTML='';return;}
-    const {data}=await sb.from('profiles').select('id,username,full_name,avatar_url').ilike('username','%'+q+'%').neq('id',me.id).limit(20);
-    sr.innerHTML=(data||[]).map(p=>`<div class="row" data-a="dm" data-u="${p.id}">${av(p)}<div class="f1"><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div></div>`).join('')||empty('No users found');
+    const {data}=await sb.from('profiles').select('id,username,full_name,avatar_url,badges').ilike('username','%'+q+'%').neq('id',me.id).limit(20);
+    sr.innerHTML=(data||[]).map(p=>`<div class="row" data-a="dm" data-u="${p.id}">${av(p)}<div class="f1"><b>${esc(p.username)}</b>${bdgs(p)}<div class="mut">${esc(p.full_name||'')}</div></div></div>`).join('')||empty('No users found');
   },300);};
   setTimeout(()=>{const s=$('#sq2');if(s)s.focus();},60);
 }
