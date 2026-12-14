@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0d12">
+<script>try{if(JSON.parse(localStorage.getItem("light")))document.documentElement.dataset.th="light"}catch(e){}</script>
 <title>Gramly</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -110,12 +111,25 @@ button:active{transform:scale(.94)}button{transition:transform .12s}
 .auth{background:radial-gradient(circle at 20% 0%,#ee2a7b33,transparent 55%),radial-gradient(circle at 90% 100%,#6228d733,transparent 55%)}
 .bar{background:#0a0d12ee;border-top:1px solid var(--bd)}
 .skw{padding:12px;display:flex;flex-direction:column;gap:14px}.sk{background:#171b22;animation:pl 1s ease-in-out infinite alternate;border-radius:12px}@keyframes pl{to{opacity:.45}}
-#splash{position:fixed;inset:0;z-index:200;background:#0a0d12;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s ease-out}
+#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .42s cubic-bezier(.4,0,.2,1)}
+#splash::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#ee2a7b38 0%,#6228d722 38%,transparent 68%);opacity:0;animation:spGlow 1.3s .05s ease-out forwards}
 #splash.out{opacity:0;pointer-events:none}
-#splash .lg{width:96px;height:96px;border-radius:28px;background:var(--g);display:grid;place-items:center;font:800 56px/1 system-ui,sans-serif;color:#fff;will-change:transform,opacity;animation:lg .55s cubic-bezier(.2,.9,.3,1.25) both}
-#splash .wm{margin-top:18px;font:700 26px/1 system-ui,sans-serif;letter-spacing:1px;opacity:0;animation:up .45s .3s ease-out forwards}
-#splash .fr{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));color:var(--mu);font-size:12px;opacity:0;animation:up .45s .5s ease-out forwards}
-@keyframes lg{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#splash .mk{position:relative;width:104px;height:104px;transition:transform .42s cubic-bezier(.4,0,.2,1)}
+#splash.out .mk{transform:scale(1.14)}
+#splash .mk svg{position:relative;display:block;width:100%;height:100%;overflow:visible;opacity:0;animation:spMark .62s cubic-bezier(.2,.85,.25,1.15) .05s forwards;filter:drop-shadow(0 10px 28px #ee2a7b55)}
+#splash .rg{position:absolute;inset:-2px;border-radius:32px;border:2px solid #ee2a7b;opacity:0;animation:spRing .9s .5s ease-out forwards}
+#splash .gl{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw .6s .28s cubic-bezier(.45,.05,.25,1) forwards}
+#splash .dt{opacity:0;transform-box:fill-box;transform-origin:center;animation:spDot .35s .78s cubic-bezier(.2,.9,.3,1.5) forwards}
+#splash .wm{margin-top:26px;font:700 30px/1 -apple-system,system-ui,'Segoe UI',Roboto,sans-serif;color:var(--tx);opacity:0;letter-spacing:.2em;padding-left:.2em;animation:spWord .6s .62s cubic-bezier(.2,.8,.2,1) forwards}
+#splash .fr{position:absolute;bottom:calc(40px + env(safe-area-inset-bottom));color:var(--mu);font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:0;animation:spFade .5s .95s ease-out forwards}
+@keyframes spMark{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spDot{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes spRing{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes spWord{from{opacity:0;letter-spacing:.34em;padding-left:.34em;transform:translateY(6px)}to{opacity:1;letter-spacing:.06em;padding-left:.06em;transform:none}}
+@keyframes spFade{to{opacity:.8}}
+@keyframes spGlow{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#splash *,#splash::before{animation:none!important}#splash .mk svg,#splash .wm,#splash .fr,#splash::before{opacity:1!important}#splash .gl{stroke-dashoffset:0!important}#splash .dt{opacity:1!important}#splash .rg{display:none}}
 .htabs{display:flex;border-bottom:1px solid var(--bd)}.htabs button{flex:1;padding:11px 0;color:var(--mu);font-weight:600;border-bottom:2px solid transparent}.htabs .on{color:var(--tx);border-color:var(--tx)}
 .sug{padding:6px 0 10px;border-bottom:1px solid var(--bd)}.sug h4{padding:4px 14px 8px;font-size:15px}.sugl{display:flex;gap:10px;overflow-x:auto;padding:0 12px}
 .sc{flex:none;width:140px;border:1px solid var(--bd);border-radius:14px;padding:14px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.sc .av{width:64px;height:64px}.sc b{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc .fb{width:100%;padding:7px 0}
@@ -141,7 +155,7 @@ html[data-th=light]{--bg:#fff;--bd:#dbdbdb;--tx:#111;--mu:#737373;--bt:#efefef}
 .bj .ck{stroke-dasharray:14;animation:ckd 4s ease-in-out infinite}@keyframes ckd{0%{stroke-dashoffset:14}25%,80%{stroke-dashoffset:0}95%,100%{stroke-dashoffset:14}}
 .bj .ck2{stroke-dasharray:7;animation:ck2 3.4s ease-in-out infinite}@keyframes ck2{0%{stroke-dashoffset:7}30%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:7}}
 .bj .pop,.bj .wob,.bj .rot,.bj .t1,.bj .t2,.bj .brt{transform-box:fill-box;transform-origin:center}
-.bj .pop{animation:pop 3.2s ease-in-out infinite}@keyframes pop{0%,68%,100%{transform:scale(1)}78%{transform:scale(1.24)}88%{transform:scale(.95)}}
+.bj .pop{animation:bjpop 3.2s ease-in-out infinite}@keyframes bjpop{0%,68%,100%{transform:scale(1)}78%{transform:scale(1.24)}88%{transform:scale(.95)}}
 .bj .wob{animation:wob 2.8s ease-in-out infinite}@keyframes wob{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.15)}}
 .bj .rot{animation:rot 3.6s ease-in-out infinite}@keyframes rot{0%{transform:rotate(0) scale(1)}50%{transform:rotate(90deg) scale(1.2)}100%{transform:rotate(180deg) scale(1)}}
 .bj .t1{animation:tw 2.2s ease-in-out infinite}.bj .t2{animation:tw 2.7s ease-in-out infinite}
@@ -160,7 +174,7 @@ html[data-th=light]{--bg:#fff;--bd:#dbdbdb;--tx:#111;--mu:#737373;--bt:#efefef}
 </style>
 </head>
 <body>
-<div id="splash"><div class="lg">G</div><div class="wm">Gramly</div><div class="fr">Share your moments</div></div>
+<div id="splash"><div class="mk"><div class="rg"></div><svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9ce34"/><stop offset=".5" stop-color="#ee2a7b"/><stop offset="1" stop-color="#6228d7"/></linearGradient><linearGradient id="sps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect x="4" y="4" width="88" height="88" rx="26" fill="url(#spg)"/><rect x="4" y="4" width="88" height="88" rx="26" fill="url(#sps)"/><path class="gl" pathLength="100" d="M65.2 36A21 21 0 1 0 69 48H52"/><circle class="dt" cx="71" cy="25" r="3.6" fill="#fff"/></svg></div><div class="wm">Gramly</div><div class="fr">Share your moments</div></div>
 <div id="app"></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
@@ -277,7 +291,7 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(session){me=session.user;await loadProf();}
   render();
-  setTimeout(()=>{const sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),500);}},1000);
+  setTimeout(()=>{const sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),600);}},Math.max(0,1450-performance.now()));
   if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.hash)openHash(e.data.hash);});}
 }
 async function loadProf(){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=data;}
@@ -663,7 +677,7 @@ function noteSheet(){
 function settingsSheet(){
   const row=(l,a)=>`<div class="row" data-a="${a}"><div class="f1">${l}</div></div>`;
   const tg=(l,k)=>{const o=LS.get(k,false);return `<div class="row" data-a="tog" data-k="${k}"><div class="f1">${l}</div><span class="fb ${o?'':'alt'}" style="padding:5px 14px">${o?'On':'Off'}</span></div>`;};
-  sheet(`<div class="sh-h">Settings</div><div class="cl">${isAdmin()?row('Admin panel','admin'):''}${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Light theme','light')}${tg('Hide suggested users','nosug')}${pushRow()}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v11<br>${esc(me.email||'')}</div></div>`);
+  sheet(`<div class="sh-h">Settings</div><div class="cl">${isAdmin()?row('Admin panel','admin'):''}${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Light theme','light')}${tg('Hide suggested users','nosug')}${pushRow()}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v12<br>${esc(me.email||'')}</div></div>`);
 }
 function pwSheet(){
   sheet(`<div class="sh-h">Change password</div><div class="pad"><input id="pw" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password"><button class="btn" id="pws">Save</button></div>`);
