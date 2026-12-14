@@ -189,7 +189,7 @@ async function boot(){
   if(session){me=session.user;await loadProf();}
   render();
   setTimeout(()=>{const sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),500);}},1000);
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.hash)openHash(e.data.hash);});}
 }
 async function loadProf(){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=data;}
 const render=()=>!me?authView():!prof?setupView():shell();
@@ -228,15 +228,53 @@ async function doSetup(){
   if(error)return toast(error.code==='23505'?'That username is taken. Try another one.':error.message);
   await loadProf();render();
 }
-async function logout(){await sb.auth.signOut();if(rt){sb.removeChannel(rt);rt=null;}me=null;prof=null;authMode='login';render();}
+/* ---------- push notifications ---------- */
+const VAPID_PUB='BNlZIvUjKMNh7ObWsfLsojBj82uNhigSTVIaUI8l7KHvZf_fDIFIJHykN7g7n5nAR5QDcwM7_jEVIC2ZjqDQnU0';
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const PK=()=>'push_'+(me?me.id:'');
+const pushOn=()=>pushOK()&&Notification.permission==='granted'&&LS.get(PK(),false);
+const u8=b=>{const s=(b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;};
+async function getSub(){const reg=await navigator.serviceWorker.ready;return (await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});}
+async function saveSub(s){const j=s.toJSON();const {error}=await sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(error)throw error;}
+async function enablePush(){
+  if(!pushOK()){toast(isIOS&&!standalone()?'iPhone: Share > Add to Home Screen, then open the app from there':'This browser does not support notifications');return false;}
+  try{
+    const p=await Notification.requestPermission();
+    if(p!=='granted'){toast('Notifications are blocked. Allow them in site settings');return false;}
+    await saveSub(await getSub());LS.set(PK(),true);toast('Notifications on');return true;
+  }catch(e){toast(e.message||'Could not turn on notifications');return false;}
+}
+async function disablePush(){
+  try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s){await sb.from('push_subscriptions').delete().eq('endpoint',s.endpoint);await s.unsubscribe();}}catch(e){}
+  LS.set(PK(),false);toast('Notifications off');
+}
+async function syncPush(){if(!pushOn())return;try{await saveSub(await getSub());}catch(e){}}
+async function dropSub(){try{if(!pushOK())return;const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await sb.from('push_subscriptions').delete().eq('endpoint',s.endpoint);}catch(e){}}
+function askPush(){
+  if(!pushOK()||Notification.permission!=='default'||LS.get('pushask',false)||(isIOS&&!standalone()))return;
+  setTimeout(()=>{if(!me||$('#sheet'))return;LS.set('pushask',true);
+    sheet(`<div class="sh-h">Turn on notifications?</div><div class="pad"><p class="mut" style="margin-bottom:14px">Get alerts for messages, likes, comments and new followers, even when the app is closed.</p><button class="btn" data-a="pushyes">Turn on</button><button class="mut" data-a="pushno" style="padding:12px;width:100%">Not now</button></div>`);},2500);
+}
+const pushRow=()=>{const o=pushOn();return `<div class="row" data-a="pushtog"><div class="f1">Push notifications</div><span class="fb ${o?'':'alt'}" style="padding:5px 14px">${o?'On':'Off'}</span></div>`;};
+async function openHash(h){
+  if(!me||!prof||!h)return;
+  try{
+    if(h.startsWith('#u=')){const {data}=await sb.from('profiles').select('id').eq('username',decodeURIComponent(h.slice(3))).maybeSingle();if(data)go('user',data.id);}
+    else if(h.startsWith('#dm=')){const id=h.slice(4);if(/^[0-9a-f-]{36}$/.test(id))go('dm',id);}
+    else if(h.startsWith('#p=')){const id=h.slice(3);if(/^[0-9a-f-]{36}$/.test(id))openPost(id);}
+  }catch(e){}
+  if(h.startsWith('#dm=')||h.startsWith('#p='))history.replaceState(null,'',location.pathname+location.search);
+}
+async function logout(){await dropSub();await sb.auth.signOut();if(rt){sb.removeChannel(rt);rt=null;}me=null;prof=null;authMode='login';render();}
 
 /* ---------- shell ---------- */
 async function shell(){
   $('#app').innerHTML=`<header class="top"><button data-t="create" aria-label="Create">${ico('plus')}</button><span class="logo">Gramly</span><button class="nb" data-t="notifs" aria-label="Notifications">${ico('heart')}<i id="nd"></i></button></header><main id="view"></main>
   <nav class="bar"><button data-t="home" aria-label="Home">${ico('home')}</button><button data-t="reels" aria-label="Reels">${ico('reels')}</button><button data-t="chat" aria-label="Messages">${ico('send')}<i class="bg2" id="bdg"></i></button><button data-t="explore" aria-label="Explore">${ico('search')}</button><button data-t="me" aria-label="Profile">${av(prof,'xs')}</button></nav>`;
   subRT();await init();go('home');
-  const h=location.hash;
-  if(h.startsWith('#u=')){const {data}=await sb.from('profiles').select('id').eq('username',decodeURIComponent(h.slice(3))).maybeSingle();if(data)go('user',data.id);}
+  syncPush();askPush();
+  await openHash(location.hash);
 }
 async function init(){
   const [f,m]=await Promise.all([sb.from('follows').select('following_id').eq('follower_id',me.id),sb.from('messages').select('sender_id,created_at').eq('receiver_id',me.id).order('created_at',{ascending:false}).limit(100)]);
@@ -536,7 +574,7 @@ function noteSheet(){
 function settingsSheet(){
   const row=(l,a)=>`<div class="row" data-a="${a}"><div class="f1">${l}</div></div>`;
   const tg=(l,k)=>{const o=LS.get(k,false);return `<div class="row" data-a="tog" data-k="${k}"><div class="f1">${l}</div><span class="fb ${o?'':'alt'}" style="padding:5px 14px">${o?'On':'Off'}</span></div>`;};
-  sheet(`<div class="sh-h">Settings</div><div class="cl">${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Light theme','light')}${tg('Hide suggested users','nosug')}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v5<br>${esc(me.email||'')}</div></div>`);
+  sheet(`<div class="sh-h">Settings</div><div class="cl">${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Light theme','light')}${tg('Hide suggested users','nosug')}${pushRow()}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v6<br>${esc(me.email||'')}</div></div>`);
 }
 function pwSheet(){
   sheet(`<div class="sh-h">Change password</div><div class="pad"><input id="pw" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password"><button class="btn" id="pws">Save</button></div>`);
@@ -706,7 +744,7 @@ document.addEventListener('click',e=>{
   const acts={
     like:()=>toggleLike(b),save:()=>toggleSave(b),cmt:()=>openComments(d.id),user:()=>go('user',d.u),dm:()=>go('dm',d.u),conn:()=>go('conn',d.u,d.k),
     del:()=>delPost(d.id,b),follow:()=>toggleFollow(b),edit:()=>editProfile(),logout:()=>logout(),open:()=>openPost(d.id),back:()=>go(prev),
-    story:()=>{sv={gi:+d.i,si:0};showStory();},mkstory:()=>go('create','story'),snext:()=>snext(),sprev:()=>sprev(),sx:()=>closeStory(),sdel:()=>sdel(),install:()=>installApp(),pmenu:()=>pmenu(d.id),pedit:()=>editCap(d.id),pdel:()=>delPost(d.id),likers:()=>likersSheet(d.id),tag:()=>{closeSheet();XQ='#'+d.h;go('explore');},mention:async()=>{const {data}=await sb.from('profiles').select('id').eq('username',d.n).maybeSingle();if(data)go('user',data.id);else toast('User not found');},creply:()=>{const i=$('#ci');if(i){i.value='@'+d.n+' ';i.focus();}},cdel:()=>{sb.from('comments').delete().eq('id',d.id).then(({error})=>{if(error)return toast(error.message);if(CMT)CMT.load();});},clk:()=>clk(b),mact:()=>{if(!confirm('Unsend this message?'))return;sb.from('messages').delete().eq('id',b.dataset.mid).then(({error})=>{if(error)return toast(error.message);b.remove();});},settings:()=>settingsSheet(),note:()=>noteSheet(),newhl:()=>newHL(),hdel:()=>hdel(),chpw:()=>pwSheet(),clr:()=>clearCache(),tog:()=>{const k=d.k,o=!LS.get(k,false);LS.set(k,o);const x=b.querySelector('.fb');x.textContent=o?'On':'Off';x.classList.toggle('alt',!o);if(k==='mute0')muted=o;if(k==='light')applyTh();},hl:()=>{const h=HLS[+d.i];if(!h)return;SG=[{p:PU,items:h.highlight_items,hl:h.id}];sv={gi:0,si:0};showStory();},htab:()=>{HT=d.k;viewHome();},sharep:()=>shareSheet(d.id),sendp:()=>sendPost(b),sviews:()=>sviews(),ssend:()=>ssend(),slike:()=>slike(b),
+    story:()=>{sv={gi:+d.i,si:0};showStory();},mkstory:()=>go('create','story'),snext:()=>snext(),sprev:()=>sprev(),sx:()=>closeStory(),sdel:()=>sdel(),install:()=>installApp(),pushyes:()=>{closeSheet();enablePush();},pushno:()=>closeSheet(),pushtog:async()=>{const x=b.querySelector('.fb');if(pushOn())await disablePush();else await enablePush();const n=pushOn();x.textContent=n?'On':'Off';x.classList.toggle('alt',!n);},pmenu:()=>pmenu(d.id),pedit:()=>editCap(d.id),pdel:()=>delPost(d.id),likers:()=>likersSheet(d.id),tag:()=>{closeSheet();XQ='#'+d.h;go('explore');},mention:async()=>{const {data}=await sb.from('profiles').select('id').eq('username',d.n).maybeSingle();if(data)go('user',data.id);else toast('User not found');},creply:()=>{const i=$('#ci');if(i){i.value='@'+d.n+' ';i.focus();}},cdel:()=>{sb.from('comments').delete().eq('id',d.id).then(({error})=>{if(error)return toast(error.message);if(CMT)CMT.load();});},clk:()=>clk(b),mact:()=>{if(!confirm('Unsend this message?'))return;sb.from('messages').delete().eq('id',b.dataset.mid).then(({error})=>{if(error)return toast(error.message);b.remove();});},settings:()=>settingsSheet(),note:()=>noteSheet(),newhl:()=>newHL(),hdel:()=>hdel(),chpw:()=>pwSheet(),clr:()=>clearCache(),tog:()=>{const k=d.k,o=!LS.get(k,false);LS.set(k,o);const x=b.querySelector('.fb');x.textContent=o?'On':'Off';x.classList.toggle('alt',!o);if(k==='mute0')muted=o;if(k==='light')applyTh();},hl:()=>{const h=HLS[+d.i];if(!h)return;SG=[{p:PU,items:h.highlight_items,hl:h.id}];sv={gi:0,si:0};showStory();},htab:()=>{HT=d.k;viewHome();},sharep:()=>shareSheet(d.id),sendp:()=>sendPost(b),sviews:()=>sviews(),ssend:()=>ssend(),slike:()=>slike(b),
     cmode:()=>go('create',d.k),ptab:()=>ptab(b),shareprof:()=>shareProfile(),dbl:()=>dbl(b),compose:()=>searchSheet(),rmute:()=>rmute(),
     rtap:()=>{if(b.paused)b.play();else b.pause();}
   };
