@@ -105,20 +105,17 @@ textarea{min-height:90px;resize:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 html,body{overscroll-behavior:none}
 button:active{transform:scale(.94)}button{transition:transform .12s}
-#view>*{animation:fin .25s ease}@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#view.fi{animation:fin .18s ease-out}@keyframes fin{from{opacity:0}to{opacity:1}}
+.post,.reel{content-visibility:auto}.post{contain-intrinsic-size:auto 560px}
 .auth{background:radial-gradient(circle at 20% 0%,#ee2a7b33,transparent 55%),radial-gradient(circle at 90% 100%,#6228d733,transparent 55%)}
 .bar{background:#0a0d12ee;border-top:1px solid var(--bd)}
-.skw{padding:12px;display:flex;flex-direction:column;gap:14px}.sk{background:linear-gradient(90deg,#171b22 25%,#222831 50%,#171b22 75%);background-size:200% 100%;animation:shim 1.2s infinite;border-radius:12px}
-@keyframes shim{to{background-position:-200% 0}}
-#splash{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 42%,#1a1030,#0a0d12 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s,transform .5s}
-#splash.out{opacity:0;transform:scale(1.2);pointer-events:none}
-#splash .lg{position:relative;z-index:2;width:104px;height:104px;border-radius:30px;background:var(--g);display:grid;place-items:center;font:800 62px/1 system-ui,sans-serif;color:#fff;box-shadow:0 12px 50px #ee2a7b66;animation:lg .9s cubic-bezier(.2,1.5,.4,1) both}
-#splash .rg{position:absolute;left:50%;top:42%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:30px;border:2px solid #ee2a7b;opacity:0;animation:rg 1.8s ease-out infinite}#splash .rg.b{animation-delay:.6s;border-color:#6228d7}
-#splash .wm{position:relative;z-index:2;display:flex;font:700 34px/1 system-ui,sans-serif;letter-spacing:2px}.wm span{opacity:0;transform:translateY(16px);animation:up .5s forwards;animation-delay:calc(.55s + var(--i)*.07s)}
-#splash p{position:relative;z-index:2;color:var(--mu);font-size:13px;letter-spacing:1px;opacity:0;animation:up .6s 1.2s forwards}
-#splash .ld{position:absolute;bottom:12%;width:120px;height:3px;border-radius:3px;background:#ffffff18;overflow:hidden}#splash .ld::after{content:"";display:block;height:100%;width:100%;background:var(--g);transform:translateX(-100%);animation:ld 1.7s .1s ease-in-out forwards}
-@keyframes lg{from{opacity:0;transform:scale(.3) rotate(-25deg)}to{opacity:1;transform:none}}@keyframes up{to{opacity:1;transform:none}}
-@keyframes rg{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}@keyframes ld{to{transform:none}}
+.skw{padding:12px;display:flex;flex-direction:column;gap:14px}.sk{background:#171b22;animation:pl 1s ease-in-out infinite alternate;border-radius:12px}@keyframes pl{to{opacity:.45}}
+#splash{position:fixed;inset:0;z-index:200;background:#0a0d12;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s ease-out}
+#splash.out{opacity:0;pointer-events:none}
+#splash .lg{width:96px;height:96px;border-radius:28px;background:var(--g);display:grid;place-items:center;font:800 56px/1 system-ui,sans-serif;color:#fff;will-change:transform,opacity;animation:lg .55s cubic-bezier(.2,.9,.3,1.25) both}
+#splash .wm{margin-top:18px;font:700 26px/1 system-ui,sans-serif;letter-spacing:1px;opacity:0;animation:up .45s .3s ease-out forwards}
+#splash .fr{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));color:var(--mu);font-size:12px;opacity:0;animation:up .45s .5s ease-out forwards}
+@keyframes lg{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .htabs{display:flex;border-bottom:1px solid var(--bd)}.htabs button{flex:1;padding:11px 0;color:var(--mu);font-weight:600;border-bottom:2px solid transparent}.htabs .on{color:var(--tx);border-color:var(--tx)}
 .sug{padding:6px 0 10px;border-bottom:1px solid var(--bd)}.sug h4{padding:4px 14px 8px;font-size:15px}.sugl{display:flex;gap:10px;overflow-x:auto;padding:0 12px}
 .sc{flex:none;width:140px;border:1px solid var(--bd);border-radius:14px;padding:14px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.sc .av{width:64px;height:64px}.sc b{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc .fb{width:100%;padding:7px 0}
@@ -129,10 +126,13 @@ button:active{transform:scale(.94)}button{transition:transform .12s}
 .avw{position:relative;padding-top:22px}.nt{position:absolute;top:0;left:-6px;max-width:130px;background:var(--bt);border-radius:16px;padding:5px 10px;font-size:12px;color:var(--mu);line-height:1.25;z-index:2;word-break:break-word;cursor:default}.nt.ad{border:1px dashed var(--mu);background:none;cursor:pointer}
 .hls{display:flex;gap:14px;overflow-x:auto;padding:2px 16px 14px}.hl{flex:none;width:68px;text-align:center;font-size:12px;cursor:pointer}.hl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
 .hr{width:64px;height:64px;border-radius:50%;padding:3px;border:1.5px solid #3a414b;margin:0 auto;overflow:hidden}.hr .av{width:100%;height:100%;border-radius:50%}.hr.nw{display:grid;place-items:center;border-color:var(--tx)}
+.ml{display:grid;place-items:center;color:var(--mu);cursor:pointer}.ml .ic{width:24px;height:24px}
+.msg.mm{padding:0;background:none}.msg.mm img,.msg.mm video{max-width:240px;max-height:300px;border-radius:14px;display:block}
+.cm .cb{flex:1;min-width:0}.ck{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mu);align-self:flex-start}.ck .ic{width:18px;height:18px}.ck.on{color:#ff3040}.lnk2{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
-<div id="splash"><i class="rg"></i><i class="rg b"></i><div class="lg">G</div><div class="wm"><span style="--i:0">G</span><span style="--i:1">r</span><span style="--i:2">a</span><span style="--i:3">m</span><span style="--i:4">l</span><span style="--i:5">y</span></div><p>Share your moments</p><div class="ld"></div></div>
+<div id="splash"><div class="lg">G</div><div class="wm">Gramly</div><div class="fr">Share your moments</div></div>
 <div id="app"></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
@@ -148,8 +148,8 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 const empty=m=>`<div class="mid">${m}</div>`;
 const errBox=e=>empty('Something went wrong: '+esc(e.message));
 const LOADING=`<div class="skw"><div style="display:flex;gap:12px">${'<div class="sk" style="width:64px;height:64px;border-radius:50%"></div>'.repeat(4)}</div><div class="sk" style="height:300px"></div><div class="sk" style="height:16px;width:60%"></div><div class="sk" style="height:300px"></div></div>`;
-const POSTRE=/^\[post:([0-9a-f-]{36})\]$/,bt=b=>POSTRE.test(b)?'Shared a post':b;
-let HT='all',SUG=[],HLS=[],PU=null;
+const POSTRE=/^\[post:([0-9a-f-]{36})\]$/,MEDRE=/^\[(img|vid):(https:\/\/[^\s"'<>]+)\]$/,bt=b=>POSTRE.test(b)?'Shared a post':MEDRE.test(b)?(b.startsWith('[vid')?'Sent a video':'Sent a photo'):b;
+let HT='all',SUG=[],HLS=[],PU=null,CMT=null;
 let DIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 async function installApp(){if(DIP){DIP.prompt();DIP=null;return;}toast('Chrome menu (3 dots) > Install app / Add to Home screen');}
@@ -169,7 +169,7 @@ const I={
  compose:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  vol:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
  mute:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/>',
- menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',userplus:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>'
+ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',userplus:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>'
 };
 const ico=(n,f)=>`<svg viewBox="0 0 24 24" class="ic" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 const av=(p,c)=>p&&p.avatar_url?`<img class="av ${c||''}" src="${esc(p.avatar_url)}" alt="">`:`<div class="av ph ${c||''}">${esc(((p&&p.username)||'?')[0].toUpperCase())}</div>`;
@@ -180,7 +180,7 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(session){me=session.user;await loadProf();}
   render();
-  setTimeout(()=>{const sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),500);}},1900);
+  setTimeout(()=>{const sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),500);}},1000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 async function loadProf(){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=data;}
@@ -244,7 +244,7 @@ function go(t,a,b){
   gen++;cur.chat=null;
   if(t!=='user'&&t!=='dm'&&t!=='conn')prev=t;
   tab=t;
-  const v=$('#view');v.className='';v.scrollTop=0;
+  const v=$('#view');v.className='';void v.offsetWidth;v.className='fi';v.scrollTop=0;
   $('#app').classList.toggle('noh',t==='reels'||t==='me');
   const hl=((t==='user'||t==='conn')&&a===me.id)?'me':t==='dm'?'chat':t;
   document.querySelectorAll('.bar button').forEach(x=>x.classList.toggle('on',x.dataset.t===hl));
@@ -337,7 +337,7 @@ const POSTQ='*, profiles!posts_user_id_fkey(id,username,avatar_url), likes(user_
 const cnt=p=>(p.comments&&p.comments[0]&&p.comments[0].count)||0;
 function postCard(p){
   const lk=p.likes.some(l=>l.user_id===me.id),sa=p.saves.length>0,w=p.profiles;
-  const m=p.media_type==='video'?`<video src="${esc(p.media_url)}" controls loop muted playsinline preload="metadata"></video>`:`<img src="${esc(p.media_url)}" loading="lazy" alt="">`;
+  const m=p.media_type==='video'?`<video src="${esc(p.media_url)}" controls loop muted playsinline preload="metadata"></video>`:`<img src="${esc(p.media_url)}" loading="lazy" decoding="async" alt="">`;
   return `<article class="post"><div class="prow"><span class="pl" data-a="user" data-u="${w.id}">${av(w,'s')}<b>${esc(w.username)}</b></span><span class="mut">${ago(p.created_at)}</span>${p.user_id===me.id?`<button data-a="del" data-id="${p.id}" aria-label="Delete">${ico('more',1)}</button>`:''}</div>
   <div class="med" data-a="dbl">${m}<i class="burst">${ico('heart',1)}</i></div>
   <div class="acts"><button data-a="like" data-id="${p.id}" class="${lk?'on':''}">${ico('heart',lk)}<span class="lc">${p.likes.length}</span></button><button data-a="cmt" data-id="${p.id}">${ico('chat')}<span>${cnt(p)}</span></button><button data-a="sharep" data-id="${p.id}">${ico('send')}</button><button class="r ${sa?'on':''}" data-a="save" data-id="${p.id}">${ico('bookmark',sa)}</button></div>
@@ -345,7 +345,7 @@ function postCard(p){
 }
 async function viewHome(){
   const g=gen,v=$('#view');v.innerHTML=LOADING;
-  let q=sb.from('posts').select(POSTQ).eq('is_reel',false).order('created_at',{ascending:false}).limit(40);
+  let q=sb.from('posts').select(POSTQ).eq('is_reel',false).order('created_at',{ascending:false}).limit(25);
   if(HT==='fol')q=q.in('user_id',[...fol,me.id]);
   const [po,sg]=await Promise.all([q,sb.from('profiles').select('id,username,full_name,avatar_url').neq('id',me.id).order('created_at',{ascending:false}).limit(30),loadStories()]);
   if(g!==gen)return;
@@ -362,16 +362,22 @@ function dbl(m){
   if(n-lastTap<350){const btn=m.closest('.post').querySelector('[data-a=like]');if(!btn.classList.contains('on'))toggleLike(btn);const h=m.querySelector('.burst');h.classList.remove('go');void h.offsetWidth;h.classList.add('go');lastTap=0;}else lastTap=n;
 }
 async function openComments(pid){
-  sheet(`<div class="sh-h">Comments</div><div class="cl" id="cl">Loading...</div><div class="cin"><input id="ci" placeholder="Add a comment..." maxlength="300"><button class="lnk" id="cs">Post</button></div>`);
+  sheet(`<div class="sh-h">Comments</div><div class="cl" id="cl">${LOADING}</div><div class="cin"><input id="ci" placeholder="Add a comment..." maxlength="300"><button class="lnk" id="cs">Post</button></div>`);
   const load=async()=>{
-    const {data,error}=await sb.from('comments').select('*, profiles!comments_user_id_fkey(username,avatar_url)').eq('post_id',pid).order('created_at');
-    const cl=$('#cl');if(!cl)return;
-    cl.innerHTML=error?errBox(error):data.length?data.map(c=>`<div class="cm">${av(c.profiles,'s')}<div><b>${esc(c.profiles.username)}</b> ${esc(c.body)}<div class="mut">${ago(c.created_at)}</div></div></div>`).join(''):empty('No comments yet.');
+    const q=x=>sb.from('comments').select('*, profiles!comments_user_id_fkey(username,avatar_url)'+x).eq('post_id',pid).order('created_at');
+    let r=await q(', comment_likes(user_id)');if(r.error)r=await q('');
+    const cl=$('#cl');if(!cl)return;const data=r.data||[];
+    cl.innerHTML=r.error?errBox(r.error):data.length?data.map(c=>{const ls=c.comment_likes||[],lk=ls.some(l=>l.user_id===me.id);return `<div class="cm">${av(c.profiles,'s')}<div class="cb"><b>${esc(c.profiles.username)}</b> ${esc(c.body)}<div class="mut">${ago(c.created_at)} &middot; <span class="lnk2" data-a="creply" data-n="${esc(c.profiles.username)}">Reply</span>${c.user_id===me.id?` &middot; <span class="lnk2" data-a="cdel" data-id="${c.id}">Delete</span>`:''}</div></div><button class="ck ${lk?'on':''}" data-a="clk" data-id="${c.id}">${ico('heart',lk)}<span>${ls.length||''}</span></button></div>`;}).join(''):empty('No comments yet.');
     cl.scrollTop=cl.scrollHeight;
   };
-  load();
+  CMT={load};load();
   const send=async()=>{const b=$('#ci').value.trim();if(!b)return;$('#ci').value='';const {error}=await sb.from('comments').insert({post_id:pid,user_id:me.id,body:b});if(error)return toast(error.message);load();};
   $('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter')send();};
+}
+function clk(b){
+  const on=b.classList.contains('on'),n=(+b.querySelector('span').textContent||0)+(on?-1:1);
+  b.classList.toggle('on',!on);b.innerHTML=ico('heart',!on)+`<span>${n>0?n:''}</span>`;
+  (on?sb.from('comment_likes').delete().match({user_id:me.id,comment_id:b.dataset.id}):sb.from('comment_likes').insert({user_id:me.id,comment_id:b.dataset.id})).then(({error})=>{if(error)toast(error.message);});
 }
 async function openPost(id){const {data}=await sb.from('posts').select(POSTQ).eq('id',id).maybeSingle();if(data)sheet(`<div>${postCard(data)}</div>`);}
 async function delPost(id,b){
@@ -390,7 +396,7 @@ function reelCard(p){
 }
 async function viewReels(){
   const g=gen,v=$('#view');v.className='fx';v.innerHTML=LOADING;
-  const {data,error}=await sb.from('posts').select(POSTQ).eq('is_reel',true).eq('media_type','video').order('created_at',{ascending:false}).limit(30);
+  const {data,error}=await sb.from('posts').select(POSTQ).eq('is_reel',true).eq('media_type','video').order('created_at',{ascending:false}).limit(12);
   if(g!==gen)return;
   const top=`<div class="rtop"><button data-t="create">${ico('plus')}</button><span>Reels</span><button data-a="rmute" id="rm">${ico(muted?'mute':'vol')}</button></div>`;
   if(error)return v.innerHTML=top+errBox(error);
@@ -400,7 +406,15 @@ async function viewReels(){
 function rmute(){muted=!muted;document.querySelectorAll('.reel video').forEach(x=>{x.muted=muted;});$('#rm').innerHTML=ico(muted?'mute':'vol');}
 
 /* ---------- create ---------- */
+async function shrink(f){
+  if(!f.type.startsWith('image/')||f.type==='image/gif'||f.type==='image/svg+xml')return f;
+  try{const bm=await createImageBitmap(f),sc=Math.min(1,1280/Math.max(bm.width,bm.height)),w=Math.round(bm.width*sc),h=Math.round(bm.height*sc);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);
+    const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(bl&&bl.size<f.size)return new File([bl],'img.jpg',{type:'image/jpeg'});}catch(e){}
+  return f;
+}
 async function upl(f,pre){
+  f=await shrink(f);
   const ext=((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5))||'bin';
   const path=`${me.id}/${pre||''}${Date.now()}.${ext}`;
   const {error}=await sb.storage.from('media').upload(path,f,{contentType:f.type||undefined,cacheControl:'3600'});
@@ -430,7 +444,7 @@ function viewCreate(m){
 }
 
 /* ---------- profile ---------- */
-const tiles=(arr)=>arr.map(x=>`<div data-a="open" data-id="${x.id}">${x.media_type==='video'?`<video src="${esc(x.media_url)}#t=0.1" preload="metadata" muted playsinline></video><span class="tag">${ico('play',1)}</span>`:`<img src="${esc(x.media_url)}" loading="lazy" alt="">`}${x.likes?`<span class="vw">${ico('heart',1)}${(x.likes[0]&&x.likes[0].count)||0}</span>`:''}</div>`).join('');
+const tiles=(arr)=>arr.map(x=>`<div data-a="open" data-id="${x.id}">${x.media_type==='video'?`<video src="${esc(x.media_url)}#t=0.1" preload="metadata" muted playsinline></video><span class="tag">${ico('play',1)}</span>`:`<img src="${esc(x.media_url)}" loading="lazy" decoding="async" alt="">`}${x.likes?`<span class="vw">${ico('heart',1)}${(x.likes[0]&&x.likes[0].count)||0}</span>`:''}</div>`).join('');
 const userRow=p=>{const f=fol.has(p.id)?1:0;return `<div class="row" data-a="user" data-u="${p.id}">${av(p)}<div class="f1"><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div>${p.id===me.id?'':`<button class="fb ${f?'alt':''}" data-a="follow" data-u="${p.id}" data-f="${f}">${f?'Following':'Follow'}</button>`}</div>`;};
 const cnt1=(col,id)=>sb.from('follows').select('*',{count:'exact',head:true}).eq(col,id);
 async function viewProfile(id){
@@ -481,7 +495,7 @@ function noteSheet(){
 function settingsSheet(){
   const row=(l,a)=>`<div class="row" data-a="${a}"><div class="f1">${l}</div></div>`;
   const tg=(l,k)=>{const o=LS.get(k,false);return `<div class="row" data-a="tog" data-k="${k}"><div class="f1">${l}</div><span class="fb ${o?'':'alt'}" style="padding:5px 14px">${o?'On':'Off'}</span></div>`;};
-  sheet(`<div class="sh-h">Settings</div><div class="cl">${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Hide suggested users','nosug')}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v3<br>${esc(me.email||'')}</div></div>`);
+  sheet(`<div class="sh-h">Settings</div><div class="cl">${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Hide suggested users','nosug')}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v4<br>${esc(me.email||'')}</div></div>`);
 }
 function pwSheet(){
   sheet(`<div class="sh-h">Change password</div><div class="pad"><input id="pw" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password"><button class="btn" id="pws">Save</button></div>`);
@@ -593,7 +607,7 @@ async function viewChat(){
   v.innerHTML=`<div class="prow"><b style="font-size:20px;flex:1">${esc(prof.username)}</b><button data-a="compose" aria-label="New message">${ico('compose')}</button></div><div class="pad"><input id="mq" placeholder="Search" autocapitalize="none"></div><div id="ml">${rows(ids)}</div>`;
   $('#mq').oninput=()=>{const q=$('#mq').value.trim().toLowerCase();$('#ml').innerHTML=rows(ids.filter(id=>pm[id]&&pm[id].username.includes(q)));};
 }
-function addMsg(m){const box=$('#ms');if(!box)return;const d=document.createElement('div');const pm=POSTRE.exec(m.body);d.className='msg '+(m.sender_id===me.id?'me':'them')+(pm?' pc':'');if(pm){d.dataset.a='open';d.dataset.id=pm[1];d.innerHTML=ico('grid')+'<span>Shared a post. Tap to view</span>';}else d.textContent=m.body;box.appendChild(d);box.scrollTop=box.scrollHeight;}
+function addMsg(m){const box=$('#ms');if(!box)return;const d=document.createElement('div');const pm=POSTRE.exec(m.body),md=MEDRE.exec(m.body),mine=m.sender_id===me.id;d.className='msg '+(mine?'me':'them')+(pm?' pc':'')+(md?' mm':'');if(pm){d.dataset.a='open';d.dataset.id=pm[1];d.innerHTML=ico('grid')+'<span>Shared a post. Tap to view</span>';}else if(md){const e=document.createElement(md[1]==='img'?'img':'video');e.src=md[2];if(md[1]==='vid'){e.controls=true;e.playsInline=true;e.preload='metadata';}else e.loading='lazy';d.appendChild(e);}else d.textContent=m.body;if(mine&&!pm&&m.id&&!(md&&md[1]==='vid')){d.dataset.a='mact';d.dataset.mid=m.id;}box.appendChild(d);box.scrollTop=box.scrollHeight;}
 function markRead(uid){unread.delete(uid);LS.set('rd_'+uid,new Date().toISOString());badge();}
 async function openChat(uid){
   const g=gen,v=$('#view');v.className='fx';cur.chat=uid;v.innerHTML=LOADING;markRead(uid);
@@ -602,9 +616,10 @@ async function openChat(uid){
   if(!pr.data)return v.innerHTML=empty('User not found');
   const p=pr.data;
   v.innerHTML=`<div class="thread"><div class="row" style="cursor:default"><button data-t="chat" aria-label="Back">${ico('back')}</button><span data-a="user" data-u="${uid}" style="display:flex;gap:10px;align-items:center;cursor:pointer">${av(p,'s')}<b>${esc(p.username)}</b></span></div>
-  <div class="msgs" id="ms"></div><div class="cin"><input id="mi" placeholder="Message..." autocomplete="off" maxlength="1000"><button class="lnk" id="msd">Send</button></div></div>`;
+  <div class="msgs" id="ms"></div><div class="cin"><label class="ml">${ico('image')}<input type="file" id="mf" accept="image/*,video/*" hidden></label><input id="mi" placeholder="Message..." autocomplete="off" maxlength="1000"><button class="lnk" id="msd">Send</button></div></div>`;
   (mr.data||[]).forEach(addMsg);
   const send=async()=>{const b=$('#mi').value.trim();if(!b)return;$('#mi').value='';const {data,error}=await sb.from('messages').insert({sender_id:me.id,receiver_id:uid,body:b}).select().single();if(error)return toast(error.message);addMsg(data);};
+  $('#mf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024)return toast('File must be under 50 MB');toast('Sending...');try{const url=await upl(f,'chat_'),t=f.type.startsWith('video')?'vid':'img';const {data,error}=await sb.from('messages').insert({sender_id:me.id,receiver_id:uid,body:'['+t+':'+url+']'}).select().single();if(error)throw error;addMsg(data);}catch(x){toast(x.message||'Failed');}e.target.value='';};
   $('#msd').onclick=send;$('#mi').onkeydown=e=>{if(e.key==='Enter')send();};
 }
 async function shareSheet(id){
@@ -644,7 +659,7 @@ document.addEventListener('click',e=>{
   const acts={
     like:()=>toggleLike(b),save:()=>toggleSave(b),cmt:()=>openComments(d.id),user:()=>go('user',d.u),dm:()=>go('dm',d.u),conn:()=>go('conn',d.u,d.k),
     del:()=>delPost(d.id,b),follow:()=>toggleFollow(b),edit:()=>editProfile(),logout:()=>logout(),open:()=>openPost(d.id),back:()=>go(prev),
-    story:()=>{sv={gi:+d.i,si:0};showStory();},mkstory:()=>go('create','story'),snext:()=>snext(),sprev:()=>sprev(),sx:()=>closeStory(),sdel:()=>sdel(),install:()=>installApp(),settings:()=>settingsSheet(),note:()=>noteSheet(),newhl:()=>newHL(),hdel:()=>hdel(),chpw:()=>pwSheet(),clr:()=>clearCache(),tog:()=>{const k=d.k,o=!LS.get(k,false);LS.set(k,o);const x=b.querySelector('.fb');x.textContent=o?'On':'Off';x.classList.toggle('alt',!o);if(k==='mute0')muted=o;},hl:()=>{const h=HLS[+d.i];if(!h)return;SG=[{p:PU,items:h.highlight_items,hl:h.id}];sv={gi:0,si:0};showStory();},htab:()=>{HT=d.k;viewHome();},sharep:()=>shareSheet(d.id),sendp:()=>sendPost(b),sviews:()=>sviews(),ssend:()=>ssend(),slike:()=>slike(b),
+    story:()=>{sv={gi:+d.i,si:0};showStory();},mkstory:()=>go('create','story'),snext:()=>snext(),sprev:()=>sprev(),sx:()=>closeStory(),sdel:()=>sdel(),install:()=>installApp(),creply:()=>{const i=$('#ci');if(i){i.value='@'+d.n+' ';i.focus();}},cdel:()=>{sb.from('comments').delete().eq('id',d.id).then(({error})=>{if(error)return toast(error.message);if(CMT)CMT.load();});},clk:()=>clk(b),mact:()=>{if(!confirm('Unsend this message?'))return;sb.from('messages').delete().eq('id',b.dataset.mid).then(({error})=>{if(error)return toast(error.message);b.remove();});},settings:()=>settingsSheet(),note:()=>noteSheet(),newhl:()=>newHL(),hdel:()=>hdel(),chpw:()=>pwSheet(),clr:()=>clearCache(),tog:()=>{const k=d.k,o=!LS.get(k,false);LS.set(k,o);const x=b.querySelector('.fb');x.textContent=o?'On':'Off';x.classList.toggle('alt',!o);if(k==='mute0')muted=o;},hl:()=>{const h=HLS[+d.i];if(!h)return;SG=[{p:PU,items:h.highlight_items,hl:h.id}];sv={gi:0,si:0};showStory();},htab:()=>{HT=d.k;viewHome();},sharep:()=>shareSheet(d.id),sendp:()=>sendPost(b),sviews:()=>sviews(),ssend:()=>ssend(),slike:()=>slike(b),
     cmode:()=>go('create',d.k),ptab:()=>ptab(b),shareprof:()=>shareProfile(),dbl:()=>dbl(b),compose:()=>searchSheet(),rmute:()=>rmute(),
     rtap:()=>{if(b.paused)b.play();else b.pause();}
   };
