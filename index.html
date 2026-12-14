@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0d12">
 <title>Gramly</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#0a0d12;--bd:#222831;--tx:#f3f5f7;--mu:#9aa3ad;--ac:#4c5ff7;--bt:#262b33;--g:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -97,6 +103,13 @@ textarea{min-height:90px;resize:none}
 .vp{position:absolute;left:0;right:0;bottom:0;max-height:60%;overflow-y:auto;background:#1a1f27;border-radius:18px 18px 0 0;z-index:8;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#363c45;padding:10px 16px;border-radius:20px;opacity:0;transition:.2s;z-index:99;pointer-events:none;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
+html,body{overscroll-behavior:none}
+button:active{transform:scale(.94)}button{transition:transform .12s}
+#view>*{animation:fin .25s ease}@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.auth{background:radial-gradient(circle at 20% 0%,#ee2a7b33,transparent 55%),radial-gradient(circle at 90% 100%,#6228d733,transparent 55%)}
+.bar{background:#0a0d12ee;border-top:1px solid var(--bd)}
+.skw{padding:12px;display:flex;flex-direction:column;gap:14px}.sk{background:linear-gradient(90deg,#171b22 25%,#222831 50%,#171b22 75%);background-size:200% 100%;animation:shim 1.2s infinite;border-radius:12px}
+@keyframes shim{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
@@ -114,7 +127,10 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);};
 const empty=m=>`<div class="mid">${m}</div>`;
 const errBox=e=>empty('Something went wrong: '+esc(e.message));
-const LOADING=empty('Loading...');
+const LOADING=`<div class="skw"><div style="display:flex;gap:12px">${'<div class="sk" style="width:64px;height:64px;border-radius:50%"></div>'.repeat(4)}</div><div class="sk" style="height:300px"></div><div class="sk" style="height:16px;width:60%"></div><div class="sk" style="height:300px"></div></div>`;
+let DIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function installApp(){if(DIP){DIP.prompt();DIP=null;return;}toast('Chrome menu (3 dots) > Install app / Add to Home screen');}
 const since=()=>new Date(Date.now()-864e5).toISOString();
 const I={
  home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
@@ -140,6 +156,7 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(session){me=session.user;await loadProf();}
   render();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 async function loadProf(){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=data;}
 const render=()=>!me?authView():!prof?setupView():shell();
@@ -310,6 +327,7 @@ async function viewHome(){
   watch('.post .med',.6,false);
 }
 async function toggleLike(b){
+  if(navigator.vibrate)navigator.vibrate(12);
   const id=b.dataset.id,on=b.classList.contains('on'),n=Math.max(0,(+b.querySelector('.lc').textContent)+(on?-1:1));
   b.classList.toggle('on',!on);b.innerHTML=ico('heart',!on)+`<span class="lc">${n}</span>`;
   const {error}=on?await sb.from('likes').delete().match({user_id:me.id,post_id:id}):await sb.from('likes').insert({user_id:me.id,post_id:id});
@@ -407,7 +425,7 @@ async function viewProfile(id){
   <div class="phd">${av(u,'l')}<div class="stats"><div><b>${posts.length}</b><span>posts</span></div><div data-a="conn" data-u="${id}" data-k="followers"><b>${fr.count||0}</b><span>followers</span></div><div data-a="conn" data-u="${id}" data-k="following"><b>${fg.count||0}</b><span>following</span></div></div></div>
   <div class="pb"><b>${esc(u.full_name||u.username)}</b><div class="mut">@${esc(u.username)}</div><div>${esc(u.bio||'')}</div></div>
   <div class="pbtn">${isMe?`<button class="btn alt" data-a="edit">Edit profile</button><button class="btn alt" data-a="shareprof">Share profile</button>`:`<button class="btn ${fl?'alt':''}" data-a="follow" data-r="1" data-u="${id}" data-f="${fl?1:0}">${fl?'Following':'Follow'}</button><button class="btn alt" data-a="dm" data-u="${id}">Message</button>`}</div>
-  ${isMe?'<div class="pbtn"><button class="btn alt" data-a="logout">Log out</button></div>':''}
+  ${isMe?`<div class="pbtn">${standalone()?'':'<button class="btn alt" data-a="install">Install app</button>'}<button class="btn alt" data-a="logout">Log out</button></div>`:''}
   <div class="ptabs"><button class="on" data-a="ptab" data-k="grid">${ico('grid')}</button><button data-a="ptab" data-k="reels">${ico('reels')}</button>${isMe?`<button data-a="ptab" data-k="saved">${ico('bookmark')}</button>`:''}</div>
   <div id="pg" class="grid">${tiles(posts)}</div>${posts.length?'':empty('No posts yet')}`;
 }
@@ -554,7 +572,7 @@ document.addEventListener('click',e=>{
   const acts={
     like:()=>toggleLike(b),save:()=>toggleSave(b),cmt:()=>openComments(d.id),user:()=>go('user',d.u),dm:()=>go('dm',d.u),conn:()=>go('conn',d.u,d.k),
     del:()=>delPost(d.id,b),follow:()=>toggleFollow(b),edit:()=>editProfile(),logout:()=>logout(),open:()=>openPost(d.id),back:()=>go(prev),
-    story:()=>{sv={gi:+d.i,si:0};showStory();},mkstory:()=>go('create','story'),snext:()=>snext(),sprev:()=>sprev(),sx:()=>closeStory(),sdel:()=>sdel(),sviews:()=>sviews(),ssend:()=>ssend(),slike:()=>slike(b),
+    story:()=>{sv={gi:+d.i,si:0};showStory();},mkstory:()=>go('create','story'),snext:()=>snext(),sprev:()=>sprev(),sx:()=>closeStory(),sdel:()=>sdel(),install:()=>installApp(),sviews:()=>sviews(),ssend:()=>ssend(),slike:()=>slike(b),
     cmode:()=>go('create',d.k),ptab:()=>ptab(b),shareprof:()=>shareProfile(),dbl:()=>dbl(b),compose:()=>searchSheet(),rmute:()=>rmute(),
     rtap:()=>{if(b.paused)b.play();else b.pause();}
   };
