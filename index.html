@@ -134,6 +134,11 @@ html[data-th=light]{--bg:#fff;--bd:#dbdbdb;--tx:#111;--mu:#737373;--bt:#efefef}
 [data-th=light] #sheet .sh{background:#fff}[data-th=light] .bar{background:#fffffff2}[data-th=light] .sk{background:#e8e8e8}[data-th=light] .grid>div{background:#eee}
 [data-th=light] .msg.me{color:#fff}[data-th=light] #toast{background:#262626;color:#fff}[data-th=light] .bar .on .av{outline-color:#111}
 #sv,.reel,.rtop{color:#f3f5f7}.grid .tag,.grid .vw{color:#fff}
+.bj{display:inline-grid;place-items:center;min-width:15px;height:15px;border-radius:8px;font:700 9px/1 sans-serif;color:#fff;margin-left:5px;vertical-align:middle;padding:0 3px}
+.astat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0 12px}
+.astat div{background:var(--bt);border-radius:12px;padding:10px 6px;text-align:center}.astat b{display:block;font-size:18px}.astat span{font-size:11px;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
+.chip{border:1px solid var(--bd);border-radius:18px;padding:7px 14px;font-weight:600;color:var(--mu)}.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
 </style>
 </head>
 <body>
@@ -181,6 +186,47 @@ const I={
 };
 const ico=(n,f)=>`<svg viewBox="0 0 24 24" class="ic" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 const av=(p,c)=>p&&p.avatar_url?`<img class="av ${c||''}" src="${esc(p.avatar_url)}" alt="">`:`<div class="av ph ${c||''}">${esc(((p&&p.username)||'?')[0].toUpperCase())}</div>`;
+
+/* ---------- badges + admin ---------- */
+const BDG={gold:['#f5b50a','\u2713','Gold'],blue:['#1d9bf0','\u2713','Blue'],admin:['#e0245e','A','Admin'],developer:['#6228d7','Dev','Developer'],creator:['#ee2a7b','C','Creator'],star:['#f9a825','\u2605','Star']};
+const bdgs=p=>((p&&p.badges)||[]).map(b=>BDG[b]?`<span class="bj" style="background:${BDG[b][0]}" title="${BDG[b][2]}">${BDG[b][1]}</span>`:'').join('');
+const isAdmin=()=>!!(prof&&(prof.badges||[]).includes('admin'));
+let AB=null,ABU=null,AQT=null;
+async function adminPanel(){
+  if(!isAdmin())return;
+  sheet(`<div class="sh-h">Admin panel</div><div class="cl" id="ap">${LOADING}</div>`);
+  const {data,error}=await sb.rpc('admin_stats');
+  const ap=$('#ap');if(!ap)return;
+  if(error)return ap.innerHTML=empty('Could not load: '+esc(error.message)+'<br>Did you run admin-setup.sql?');
+  const L=[['users','Users'],['today','New today'],['week','New 7 days'],['posts','Posts'],['reels','Reels'],['stories','Stories 24h'],['comments','Comments'],['likes','Likes'],['messages','Messages'],['push','Push users'],['verified','Verified'],['team','Badge team']];
+  ap.innerHTML=`<div class="astat">${L.map(x=>`<div><b>${esc(data[x[0]]==null?0:data[x[0]])}</b><span>${x[1]}</span></div>`).join('')}</div>
+  <input id="aq" placeholder="Search username..." autocomplete="off" autocapitalize="none" style="margin-bottom:8px"><div id="al"></div>`;
+  $('#aq').oninput=e=>{clearTimeout(AQT);const q=e.target.value;AQT=setTimeout(()=>adminUsers(q),300);};
+  adminUsers('');
+}
+async function adminUsers(q){
+  const al=$('#al');if(!al)return;
+  let r=sb.from('profiles').select('id,username,full_name,avatar_url,badges').order('created_at',{ascending:false}).limit(30);
+  q=(q||'').trim().toLowerCase().replace(/[^a-z0-9_.]/g,'');
+  if(q)r=r.ilike('username','%'+q+'%');
+  const {data,error}=await r;
+  if(error)return al.innerHTML=errBox(error);
+  ABU=data||[];
+  al.innerHTML=ABU.length?ABU.map(u=>`<div class="row" style="padding:8px 2px" data-a="abedit" data-u="${u.id}">${av(u,'s')}<div class="f1"><b>${esc(u.username)}</b>${bdgs(u)}<div class="mut">${esc(u.full_name||'')}</div></div><span class="fb alt" style="padding:5px 14px">Badges</span></div>`).join(''):empty('No users found');
+}
+function abEdit(id){
+  const u=(ABU||[]).find(x=>x.id===id);if(!u)return;
+  AB={id,set:new Set(u.badges||[]),name:u.username};
+  sheet(`<div class="sh-h">Badges: @${esc(u.username)}</div><div class="pad"><div class="chips">${Object.keys(BDG).map(k=>`<button class="chip ${AB.set.has(k)?'on':''}" data-a="abtg" data-k="${k}">${BDG[k][2]}</button>`).join('')}</div><button class="btn" data-a="absave">Save</button><button class="btn alt" data-a="admin">Back</button></div>`);
+}
+async function abSave(b){
+  if(!AB)return;b.disabled=true;
+  const {error}=await sb.rpc('admin_set_badges',{p_user:AB.id,p_badges:[...AB.set]});
+  b.disabled=false;
+  if(error)return toast(error.message);
+  if(AB.id===me.id)await loadProf();
+  toast('Badges saved');adminPanel();
+}
 
 /* ---------- auth ---------- */
 async function boot(){
@@ -537,10 +583,10 @@ async function viewProfile(id){
   const noteB=isMe?`<div class="nt ${note?'':'ad'}" data-a="note">${note?esc(note):'Note...'}</div>`:(note?`<div class="nt">${esc(note)}</div>`:'');
   const cov=h=>{const x=h.highlight_items[0];return x.media_type==='video'?`<video class="av" src="${esc(x.media_url)}#t=0.1" muted playsinline preload="metadata"></video>`:`<img class="av" src="${esc(x.media_url)}" alt="">`;};
   const hls=(isMe||HLS.length)?`<div class="hls">${isMe?`<div class="hl" data-a="newhl"><div class="hr nw">${ico('plus')}</div><span>New</span></div>`:''}${HLS.map((h,i)=>`<div class="hl" data-a="hl" data-i="${i}"><div class="hr">${cov(h)}</div><span>${esc(h.title)}</span></div>`).join('')}</div>`:'';
-  const head=isMe?`<div class="ph2"><button data-t="create" aria-label="Create">${ico('plus')}</button><b>${esc(u.username)}</b><button data-a="settings" aria-label="Settings">${ico('menu')}</button></div>`:`<div class="row" data-a="back">${ico('back')}<b>${esc(u.username)}</b></div>`;
+  const head=isMe?`<div class="ph2"><button data-t="create" aria-label="Create">${ico('plus')}</button><b>${esc(u.username)}${bdgs(u)}</b><button data-a="settings" aria-label="Settings">${ico('menu')}</button></div>`:`<div class="row" data-a="back">${ico('back')}<b>${esc(u.username)}${bdgs(u)}</b></div>`;
   v.innerHTML=`${head}
   <div class="phd"><div class="avw">${noteB}${av(u,'l')}</div><div class="stats"><div><b>${posts.length}</b><span>posts</span></div><div data-a="conn" data-u="${id}" data-k="followers"><b>${fr.count||0}</b><span>followers</span></div><div data-a="conn" data-u="${id}" data-k="following"><b>${fg.count||0}</b><span>following</span></div></div></div>
-  <div class="pb"><b>${esc(u.full_name||u.username)}</b><div class="mut">@${esc(u.username)}</div><div>${esc(u.bio||'')}</div></div>
+  <div class="pb"><b>${esc(u.full_name||u.username)}</b>${bdgs(u)}<div class="mut">@${esc(u.username)}</div><div>${esc(u.bio||'')}</div></div>
   <div class="pbtn">${isMe?`<button class="btn alt" data-a="edit">Edit profile</button><button class="btn alt" data-a="shareprof">Share profile</button><button class="btn alt" data-t="explore" aria-label="Find people" style="width:48px;flex:none;display:grid;place-items:center">${ico('userplus')}</button>`:`<button class="btn ${fl?'alt':''}" data-a="follow" data-r="1" data-u="${id}" data-f="${fl?1:0}">${fl?'Following':'Follow'}</button><button class="btn alt" data-a="dm" data-u="${id}">Message</button>`}</div>
   ${hls}
   <div class="ptabs"><button class="on" data-a="ptab" data-k="grid">${ico('grid')}</button><button data-a="ptab" data-k="reels">${ico('reels')}</button>${isMe?`<button data-a="ptab" data-k="saved">${ico('bookmark')}</button>`:''}</div>
@@ -574,7 +620,7 @@ function noteSheet(){
 function settingsSheet(){
   const row=(l,a)=>`<div class="row" data-a="${a}"><div class="f1">${l}</div></div>`;
   const tg=(l,k)=>{const o=LS.get(k,false);return `<div class="row" data-a="tog" data-k="${k}"><div class="f1">${l}</div><span class="fb ${o?'':'alt'}" style="padding:5px 14px">${o?'On':'Off'}</span></div>`;};
-  sheet(`<div class="sh-h">Settings</div><div class="cl">${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Light theme','light')}${tg('Hide suggested users','nosug')}${pushRow()}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v6<br>${esc(me.email||'')}</div></div>`);
+  sheet(`<div class="sh-h">Settings</div><div class="cl">${isAdmin()?row('Admin panel','admin'):''}${row('Edit profile','edit')}${row('Change password','chpw')}${tg('Start reels muted','mute0')}${tg('Light theme','light')}${tg('Hide suggested users','nosug')}${pushRow()}${standalone()?'':row('Install app','install')}${row('Clear app cache','clr')}${row('<span style="color:#ff3040">Log out</span>','logout')}<div class="mut" style="text-align:center;padding:14px">Gramly v7<br>${esc(me.email||'')}</div></div>`);
 }
 function pwSheet(){
   sheet(`<div class="sh-h">Change password</div><div class="pad"><input id="pw" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password"><button class="btn" id="pws">Save</button></div>`);
@@ -744,7 +790,7 @@ document.addEventListener('click',e=>{
   const acts={
     like:()=>toggleLike(b),save:()=>toggleSave(b),cmt:()=>openComments(d.id),user:()=>go('user',d.u),dm:()=>go('dm',d.u),conn:()=>go('conn',d.u,d.k),
     del:()=>delPost(d.id,b),follow:()=>toggleFollow(b),edit:()=>editProfile(),logout:()=>logout(),open:()=>openPost(d.id),back:()=>go(prev),
-    story:()=>{sv={gi:+d.i,si:0};showStory();},mkstory:()=>go('create','story'),snext:()=>snext(),sprev:()=>sprev(),sx:()=>closeStory(),sdel:()=>sdel(),install:()=>installApp(),pushyes:()=>{closeSheet();enablePush();},pushno:()=>closeSheet(),pushtog:async()=>{const x=b.querySelector('.fb');if(pushOn())await disablePush();else await enablePush();const n=pushOn();x.textContent=n?'On':'Off';x.classList.toggle('alt',!n);},pmenu:()=>pmenu(d.id),pedit:()=>editCap(d.id),pdel:()=>delPost(d.id),likers:()=>likersSheet(d.id),tag:()=>{closeSheet();XQ='#'+d.h;go('explore');},mention:async()=>{const {data}=await sb.from('profiles').select('id').eq('username',d.n).maybeSingle();if(data)go('user',data.id);else toast('User not found');},creply:()=>{const i=$('#ci');if(i){i.value='@'+d.n+' ';i.focus();}},cdel:()=>{sb.from('comments').delete().eq('id',d.id).then(({error})=>{if(error)return toast(error.message);if(CMT)CMT.load();});},clk:()=>clk(b),mact:()=>{if(!confirm('Unsend this message?'))return;sb.from('messages').delete().eq('id',b.dataset.mid).then(({error})=>{if(error)return toast(error.message);b.remove();});},settings:()=>settingsSheet(),note:()=>noteSheet(),newhl:()=>newHL(),hdel:()=>hdel(),chpw:()=>pwSheet(),clr:()=>clearCache(),tog:()=>{const k=d.k,o=!LS.get(k,false);LS.set(k,o);const x=b.querySelector('.fb');x.textContent=o?'On':'Off';x.classList.toggle('alt',!o);if(k==='mute0')muted=o;if(k==='light')applyTh();},hl:()=>{const h=HLS[+d.i];if(!h)return;SG=[{p:PU,items:h.highlight_items,hl:h.id}];sv={gi:0,si:0};showStory();},htab:()=>{HT=d.k;viewHome();},sharep:()=>shareSheet(d.id),sendp:()=>sendPost(b),sviews:()=>sviews(),ssend:()=>ssend(),slike:()=>slike(b),
+    story:()=>{sv={gi:+d.i,si:0};showStory();},mkstory:()=>go('create','story'),snext:()=>snext(),sprev:()=>sprev(),sx:()=>closeStory(),sdel:()=>sdel(),install:()=>installApp(),pushyes:()=>{closeSheet();enablePush();},pushno:()=>closeSheet(),pushtog:async()=>{const x=b.querySelector('.fb');if(pushOn())await disablePush();else await enablePush();const n=pushOn();x.textContent=n?'On':'Off';x.classList.toggle('alt',!n);},pmenu:()=>pmenu(d.id),pedit:()=>editCap(d.id),pdel:()=>delPost(d.id),likers:()=>likersSheet(d.id),tag:()=>{closeSheet();XQ='#'+d.h;go('explore');},mention:async()=>{const {data}=await sb.from('profiles').select('id').eq('username',d.n).maybeSingle();if(data)go('user',data.id);else toast('User not found');},creply:()=>{const i=$('#ci');if(i){i.value='@'+d.n+' ';i.focus();}},cdel:()=>{sb.from('comments').delete().eq('id',d.id).then(({error})=>{if(error)return toast(error.message);if(CMT)CMT.load();});},clk:()=>clk(b),mact:()=>{if(!confirm('Unsend this message?'))return;sb.from('messages').delete().eq('id',b.dataset.mid).then(({error})=>{if(error)return toast(error.message);b.remove();});},settings:()=>settingsSheet(),admin:()=>adminPanel(),abedit:()=>abEdit(d.u),abtg:()=>{if(!AB)return;const k=d.k;if(AB.set.has(k))AB.set.delete(k);else AB.set.add(k);b.classList.toggle('on',AB.set.has(k));},absave:()=>abSave(b),note:()=>noteSheet(),newhl:()=>newHL(),hdel:()=>hdel(),chpw:()=>pwSheet(),clr:()=>clearCache(),tog:()=>{const k=d.k,o=!LS.get(k,false);LS.set(k,o);const x=b.querySelector('.fb');x.textContent=o?'On':'Off';x.classList.toggle('alt',!o);if(k==='mute0')muted=o;if(k==='light')applyTh();},hl:()=>{const h=HLS[+d.i];if(!h)return;SG=[{p:PU,items:h.highlight_items,hl:h.id}];sv={gi:0,si:0};showStory();},htab:()=>{HT=d.k;viewHome();},sharep:()=>shareSheet(d.id),sendp:()=>sendPost(b),sviews:()=>sviews(),ssend:()=>ssend(),slike:()=>slike(b),
     cmode:()=>go('create',d.k),ptab:()=>ptab(b),shareprof:()=>shareProfile(),dbl:()=>dbl(b),compose:()=>searchSheet(),rmute:()=>rmute(),
     rtap:()=>{if(b.paused)b.play();else b.pause();}
   };
