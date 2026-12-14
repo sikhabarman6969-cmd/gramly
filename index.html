@@ -47,7 +47,7 @@ textarea{min-height:90px;resize:none}
 .rside .ic{width:30px;height:30px}.rside .on{color:#ff3040}
 .rinfo{position:absolute;left:12px;right:70px;bottom:24px;text-shadow:0 1px 4px #000}
 .phd{display:flex;align-items:center;gap:22px;padding:16px}
-.stats{display:flex;gap:18px;text-align:center}.stats b{display:block;font-size:17px}
+.stats{display:flex;gap:18px;text-align:center}.stats b{display:block;font-size:17px}.stats>div{cursor:pointer}
 .pb{padding:0 16px 12px}.pbtn{display:flex;gap:8px;padding:0 16px 14px}.pbtn .btn{padding:9px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .grid>div{aspect-ratio:1;position:relative;background:#111}
@@ -89,7 +89,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'now';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';return Math.floor(s/86400)+'d';};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);};
 const empty=m=>`<div class="mid">${m}</div>`;
-const errBox=e=>`<div class="mid">Problem aayi: ${esc(e.message)}</div>`;
+const errBox=e=>`<div class="mid">Something went wrong: ${esc(e.message)}</div>`;
 const LOADING=empty('Loading...');
 const I={
  home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
@@ -121,42 +121,42 @@ function render(){
 function authView(){
   const L=authMode==='login';
   $('#app').innerHTML=`<div class="auth"><div class="logo">Gramly</div>
-  <p class="sub">${L?'Wapas aaya! Login kar.':'Naya account bana, 30 second ka kaam.'}</p>
-  <input id="em" type="email" placeholder="Gmail / Email" autocomplete="email">
-  <input id="pw" type="password" placeholder="Password (kam se kam 6 character)" autocomplete="${L?'current-password':'new-password'}">
+  <p class="sub">${L?'Welcome back. Log in to continue.':'Create an account to get started.'}</p>
+  <input id="em" type="email" placeholder="Email" autocomplete="email">
+  <input id="pw" type="password" placeholder="Password (min 6 characters)" autocomplete="${L?'current-password':'new-password'}">
   <button class="btn" id="go">${L?'Login':'Sign up'}</button>
-  <p class="mut" style="text-align:center">${L?'Account nahi hai?':'Pehle se account hai?'} <button class="lnk" id="sw">${L?'Sign up':'Login'}</button></p></div>`;
+  <p class="mut" style="text-align:center">${L?'New here?':'Already have an account?'} <button class="lnk" id="sw">${L?'Sign up':'Login'}</button></p></div>`;
   $('#go').onclick=doAuth;
   $('#sw').onclick=()=>{authMode=L?'signup':'login';authView();};
 }
 async function doAuth(){
   const email=$('#em').value.trim(),password=$('#pw').value;
-  if(!email||password.length<6)return toast('Email daal aur 6+ character ka password');
+  if(!email||password.length<6)return toast('Enter an email and a password of 6+ characters');
   const btn=$('#go');btn.disabled=true;
   const r=authMode==='login'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});
   btn.disabled=false;
   if(r.error)return toast(r.error.message);
-  if(!r.data.session)return toast('Email confirm karna padega. Supabase me Confirm email OFF kar de.');
+  if(!r.data.session)return toast('Email confirmation is on. Turn off Confirm email in Supabase.');
   me=r.data.user;await loadProf();render();
 }
 function setupView(){
   $('#app').innerHTML=`<div class="auth"><div class="logo">Gramly</div>
-  <p class="sub">Apna username chun. Ye unique hota hai, koi dusra nahi le sakega.</p>
-  <input id="un" placeholder="username (a-z, 0-9, _ .)" maxlength="20" autocapitalize="none" autocomplete="off">
-  <input id="fn" placeholder="Poora naam" maxlength="40">
-  <button class="btn" id="go">Aage badh</button>
+  <p class="sub">Choose a username. Nobody else can use the same one.</p>
+  <input id="un" placeholder="Username" maxlength="20" autocapitalize="none" autocomplete="off">
+  <input id="fn" placeholder="Full name" maxlength="40">
+  <button class="btn" id="go">Continue</button>
   <button class="mut" id="lo">Logout</button></div>`;
   $('#go').onclick=doSetup;$('#lo').onclick=logout;
 }
 async function doSetup(){
   const u=$('#un').value.trim().toLowerCase(),n=$('#fn').value.trim();
-  if(!/^[a-z0-9_.]{3,20}$/.test(u))return toast('Username 3-20 character ka ho: a-z, 0-9, _ .');
+  if(!/^[a-z0-9_.]{3,20}$/.test(u))return toast('Username must be 3-20 characters: a-z, 0-9, _ or .');
   const btn=$('#go');btn.disabled=true;
   const {data:ex}=await sb.from('profiles').select('id').eq('username',u).maybeSingle();
-  if(ex){btn.disabled=false;return toast('Ye username le liya gaya hai, dusra try kar');}
+  if(ex){btn.disabled=false;return toast('That username is taken. Try another one.');}
   const {error}=await sb.from('profiles').insert({id:me.id,username:u,full_name:n});
   btn.disabled=false;
-  if(error)return toast(error.code==='23505'?'Ye username le liya gaya hai, dusra try kar':error.message);
+  if(error)return toast(error.code==='23505'?'That username is taken. Try another one.':error.message);
   await loadProf();render();
 }
 async function logout(){
@@ -193,7 +193,7 @@ function sheet(html){
 function closeSheet(){const s=$('#sheet');if(s)s.remove();}
 
 /* ---------- posts ---------- */
-const POSTQ='*, profiles(id,username,avatar_url), likes(user_id), comments(count)';
+const POSTQ='*, profiles!posts_user_id_fkey(id,username,avatar_url), likes(user_id), comments(count)';
 function mediaTag(p){
   return p.media_type==='video'?`<video src="${esc(p.media_url)}" controls playsinline preload="metadata"></video>`:`<img src="${esc(p.media_url)}" loading="lazy" alt="">`;
 }
@@ -205,14 +205,14 @@ function postCard(p){
   <div class="acts"><button data-a="like" data-id="${p.id}" class="${liked?'on':''}" aria-label="Like">${ico('heart',liked)}</button><button data-a="cmt" data-id="${p.id}" aria-label="Comment">${ico('chat')}</button></div>
   <div class="meta"><b class="lc">${p.likes.length}</b> likes</div>
   ${p.caption?`<div class="cap"><b>${esc(p.profiles.username)}</b> ${esc(p.caption)}</div>`:''}
-  <button class="vc" data-a="cmt" data-id="${p.id}">${nc} comments dekho</button></article>`;
+  <button class="vc" data-a="cmt" data-id="${p.id}">View ${nc} comments</button></article>`;
 }
 async function viewHome(){
   const v=$('#view');v.innerHTML=LOADING;
   const {data,error}=await sb.from('posts').select(POSTQ).eq('is_reel',false).order('created_at',{ascending:false}).limit(40);
   if(tab!=='home')return;
   if(error)return v.innerHTML=errBox(error);
-  v.innerHTML=data.length?data.map(postCard).join(''):empty('Abhi koi post nahi. Neeche + dabake pehli post tu daal!');
+  v.innerHTML=data.length?data.map(postCard).join(''):empty('No posts yet. Tap + to share the first one.');
 }
 async function toggleLike(btn){
   const id=btn.dataset.id,on=btn.classList.contains('on');
@@ -223,11 +223,11 @@ async function toggleLike(btn){
   if(error)toast(error.message);
 }
 async function openComments(pid){
-  sheet(`<div class="sh-h">Comments</div><div class="cl" id="cl">Loading...</div><div class="cin"><input id="ci" placeholder="Comment likh..." maxlength="300"><button class="lnk" id="cs">Post</button></div>`);
+  sheet(`<div class="sh-h">Comments</div><div class="cl" id="cl">Loading...</div><div class="cin"><input id="ci" placeholder="Add a comment..." maxlength="300"><button class="lnk" id="cs">Post</button></div>`);
   const load=async()=>{
     const {data,error}=await sb.from('comments').select('*, profiles(username,avatar_url)').eq('post_id',pid).order('created_at');
     const cl=$('#cl');if(!cl)return;
-    cl.innerHTML=error?errBox(error):data.length?data.map(c=>`<div class="cm">${av(c.profiles,'s')}<div><b>${esc(c.profiles.username)}</b> ${esc(c.body)}<div class="mut">${ago(c.created_at)}</div></div></div>`).join(''):empty('Abhi koi comment nahi. Pehla tu kar!');
+    cl.innerHTML=error?errBox(error):data.length?data.map(c=>`<div class="cm">${av(c.profiles,'s')}<div><b>${esc(c.profiles.username)}</b> ${esc(c.body)}<div class="mut">${ago(c.created_at)}</div></div></div>`).join(''):empty('No comments yet.');
     cl.scrollTop=cl.scrollHeight;
   };
   load();
@@ -245,11 +245,11 @@ async function openPost(id){
   if(data)sheet(`<div style="overflow-y:auto">${postCard(data)}</div>`);
 }
 async function delPost(id,btn){
-  if(!confirm('Ye post delete kar de?'))return;
+  if(!confirm('Delete this post?'))return;
   const {error}=await sb.from('posts').delete().eq('id',id);
   if(error)return toast(error.message);
   const a=btn.closest('.post');if(a)a.remove();
-  toast('Post delete ho gayi');
+  toast('Post deleted');
 }
 
 /* ---------- reels ---------- */
@@ -265,7 +265,7 @@ async function viewReels(){
   const {data,error}=await sb.from('posts').select(POSTQ).eq('is_reel',true).eq('media_type','video').order('created_at',{ascending:false}).limit(30);
   if(tab!=='reels')return;
   if(error)return v.innerHTML=errBox(error);
-  if(!data.length)return v.innerHTML=empty('Abhi koi reel nahi. + dabake video upload kar aur "Reel" tick kar.');
+  if(!data.length)return v.innerHTML=empty('No reels yet. Upload a video and tick "Share as reel".');
   v.innerHTML=`<div class="reels">${data.map(reelCard).join('')}</div>`;
   io=new IntersectionObserver(es=>es.forEach(e=>{
     const vid=e.target.querySelector('video');if(!vid)return;
@@ -283,12 +283,12 @@ async function upl(f,prefix){
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
 function viewPost(){
-  $('#view').innerHTML=`<div class="pad"><h2>Naya post</h2>
-  <label class="pick">Phone se photo ya video chun<input type="file" id="fi" accept="image/*,video/*" hidden></label>
+  $('#view').innerHTML=`<div class="pad"><h2>New post</h2>
+  <label class="pick">Choose a photo or video<input type="file" id="fi" accept="image/*,video/*" hidden></label>
   <div id="pv"></div>
-  <textarea id="cp" placeholder="Caption likh..." maxlength="500"></textarea>
-  <label class="chk"><input type="checkbox" id="rl"> Reel ki tarah daal (sirf video)</label>
-  <button class="btn" id="up">Upload kar</button></div>`;
+  <textarea id="cp" placeholder="Write a caption..." maxlength="500"></textarea>
+  <label class="chk"><input type="checkbox" id="rl"> Share as reel (video only)</label>
+  <button class="btn" id="up">Share</button></div>`;
   let f=null;
   $('#fi').onchange=e=>{
     f=e.target.files[0]||null;
@@ -299,17 +299,17 @@ function viewPost(){
     $('#rl').checked=isV;
   };
   $('#up').onclick=async()=>{
-    if(!f)return toast('Pehle photo ya video chun');
+    if(!f)return toast('Choose a photo or video first');
     const isV=f.type.startsWith('video');
-    if(f.size>50*1024*1024)return toast('File 50MB se choti honi chahiye');
-    if($('#rl').checked&&!isV)return toast('Reel sirf video ki ho sakti hai');
-    const b=$('#up');b.disabled=true;b.textContent='Upload ho raha hai...';
+    if(f.size>50*1024*1024)return toast('File must be under 50 MB');
+    if($('#rl').checked&&!isV)return toast('Reels must be videos');
+    const b=$('#up');b.disabled=true;b.textContent='Uploading...';
     try{
       const url=await upl(f);
       const {error}=await sb.from('posts').insert({user_id:me.id,media_url:url,media_type:isV?'video':'image',is_reel:$('#rl').checked,caption:$('#cp').value.trim()});
       if(error)throw error;
-      toast('Post ho gayi!');go($('#rl').checked?'reels':'home');
-    }catch(e){toast(e.message||'Upload fail hua');b.disabled=false;b.textContent='Upload kar';}
+      toast('Posted');go($('#rl').checked?'reels':'home');
+    }catch(e){toast(e.message||'Upload failed');b.disabled=false;b.textContent='Share';}
   };
 }
 
@@ -325,15 +325,15 @@ async function viewProfile(id){
     isMe?Promise.resolve({data:null}):sb.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',id).maybeSingle()
   ]);
   if(tab!=='me'&&tab!=='user')return;
-  if(!p.data)return v.innerHTML=empty('User nahi mila');
+  if(!p.data)return v.innerHTML=empty('User not found');
   const u=p.data,posts=po.data||[],following=!!(fl&&fl.data);
-  v.innerHTML=`${isMe?'':`<div class="row" data-a="back"><span>&larr; Wapas</span></div>`}
-  <div class="phd">${av(u,'l')}<div class="stats"><div><b>${posts.length}</b><span class="mut">posts</span></div><div><b>${fr.count||0}</b><span class="mut">followers</span></div><div><b>${fg.count||0}</b><span class="mut">following</span></div></div></div>
+  v.innerHTML=`${isMe?'':`<div class="row" data-a="back"><span>&larr; Back</span></div>`}
+  <div class="phd">${av(u,'l')}<div class="stats"><div><b>${posts.length}</b><span class="mut">posts</span></div><div data-a="flist" data-k="followers" data-u="${id}"><b>${fr.count||0}</b><span class="mut">followers</span></div><div data-a="flist" data-k="following" data-u="${id}"><b>${fg.count||0}</b><span class="mut">following</span></div></div></div>
   <div class="pb"><b>${esc(u.full_name||u.username)}</b><div class="mut">@${esc(u.username)}</div><div>${esc(u.bio||'')}</div></div>
-  <div class="pbtn">${isMe?`<button class="btn alt" data-a="edit">Profile edit kar</button><button class="btn alt" data-a="logout">Logout</button>`
+  <div class="pbtn">${isMe?`<button class="btn alt" data-a="edit">Edit profile</button><button class="btn alt" data-a="logout">Logout</button>`
    :`<button class="btn ${following?'alt':''}" data-a="follow" data-u="${id}" data-f="${following?1:0}">${following?'Following':'Follow'}</button><button class="btn alt" data-a="dm" data-u="${id}">Message</button>`}</div>
   <div class="grid">${posts.map(x=>`<div data-a="open" data-id="${x.id}">${x.media_type==='video'?`<video src="${esc(x.media_url)}#t=0.1" preload="metadata" muted playsinline></video><span class="tag">${x.is_reel?'Reel':'Video'}</span>`:`<img src="${esc(x.media_url)}" loading="lazy" alt="">`}</div>`).join('')}</div>
-  ${posts.length?'':empty('Abhi koi post nahi')}`;
+  ${posts.length?'':empty('No posts yet')}`;
 }
 async function toggleFollow(btn){
   const id=btn.dataset.u,on=btn.dataset.f==='1';btn.disabled=true;
@@ -342,18 +342,18 @@ async function toggleFollow(btn){
   viewProfile(id);
 }
 function editProfile(){
-  sheet(`<div class="sh-h">Profile edit</div><div class="pad">
-  <label class="pick" style="padding:16px">Profile photo chun<input type="file" id="af" accept="image/*" hidden></label>
-  <input id="ef" placeholder="Naam" value="${esc(prof.full_name)}" maxlength="40">
+  sheet(`<div class="sh-h">Edit profile</div><div class="pad">
+  <label class="pick" style="padding:16px">Change profile photo<input type="file" id="af" accept="image/*" hidden></label>
+  <input id="ef" placeholder="Name" value="${esc(prof.full_name)}" maxlength="40">
   <textarea id="eb" placeholder="Bio" maxlength="150">${esc(prof.bio)}</textarea>
-  <button class="btn" id="es">Save kar</button></div>`);
+  <button class="btn" id="es">Save</button></div>`);
   let af=null;
-  $('#af').onchange=e=>{af=e.target.files[0]||null;if(af)toast('Photo chun li');};
+  $('#af').onchange=e=>{af=e.target.files[0]||null;if(af)toast('Photo selected');};
   $('#es').onclick=async()=>{
     const b=$('#es');b.disabled=true;
     try{
       const upd={full_name:$('#ef').value.trim(),bio:$('#eb').value.trim()};
-      if(af){if(af.size>50*1024*1024)throw new Error('Photo bahut badi hai');upd.avatar_url=await upl(af,'avatar_');}
+      if(af){if(af.size>50*1024*1024)throw new Error('Photo is too large');upd.avatar_url=await upl(af,'avatar_');}
       const {error}=await sb.from('profiles').update(upd).eq('id',me.id);
       if(error)throw error;
       await loadProf();closeSheet();viewProfile(me.id);
@@ -361,9 +361,21 @@ function editProfile(){
   };
 }
 
+async function followList(id,kind){
+  const isF=kind==='followers',col=isF?'follower_id':'following_id',by=isF?'following_id':'follower_id';
+  sheet(`<div class="sh-h">${isF?'Followers':'Following'}</div><div class="cl" id="fl">Loading...</div>`);
+  const {data,error}=await sb.from('follows').select(col).eq(by,id);
+  const fl=$('#fl');if(!fl)return;
+  if(error)return fl.innerHTML=errBox(error);
+  const ids=data.map(x=>x[col]);
+  if(!ids.length)return fl.innerHTML=empty(isF?'No followers yet':'Not following anyone yet');
+  const {data:ps}=await sb.from('profiles').select('id,username,full_name,avatar_url').in('id',ids);
+  fl.innerHTML=(ps||[]).map(p=>`<div class="row" data-a="user" data-u="${p.id}">${av(p)}<div><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div></div>`).join('');
+}
+
 /* ---------- search ---------- */
 function searchSheet(mode){
-  sheet(`<div class="sh-h">User dhundh</div><div class="pad"><input id="sq" placeholder="username likh..." autocomplete="off" autocapitalize="none"></div><div class="cl" id="sr"></div>`);
+  sheet(`<div class="sh-h">Search</div><div class="pad"><input id="sq" placeholder="Search users" autocomplete="off" autocapitalize="none"></div><div class="cl" id="sr"></div>`);
   let t;
   $('#sq').oninput=()=>{
     clearTimeout(t);
@@ -372,7 +384,7 @@ function searchSheet(mode){
       const sr=$('#sr');if(!sr)return;
       if(!q){sr.innerHTML='';return;}
       const {data}=await sb.from('profiles').select('id,username,full_name,avatar_url').ilike('username','%'+q+'%').limit(20);
-      sr.innerHTML=(data||[]).map(p=>`<div class="row" data-a="${mode}" data-u="${p.id}">${av(p)}<div><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div></div>`).join('')||empty('Koi nahi mila');
+      sr.innerHTML=(data||[]).map(p=>`<div class="row" data-a="${mode}" data-u="${p.id}">${av(p)}<div><b>${esc(p.username)}</b><div class="mut">${esc(p.full_name||'')}</div></div></div>`).join('')||empty('No users found');
     },300);
   };
   setTimeout(()=>{const s=$('#sq');if(s)s.focus();},60);
@@ -390,8 +402,8 @@ async function viewChat(){
   if(ids.length)ps=(await sb.from('profiles').select('*').in('id',ids)).data||[];
   const pm={};ps.forEach(p=>{pm[p.id]=p;});
   if(tab!=='chat'||cur.chat)return;
-  v.innerHTML=`<div class="pad"><button class="btn alt" data-a="search" data-m="dm">Naya chat shuru kar</button></div>`+
-   (ids.length?ids.map(id=>`<div class="row" data-a="dm" data-u="${id}">${av(pm[id])}<div><b>${esc(pm[id]?pm[id].username:'user')}</b><div class="mut">${esc(last[id].body.slice(0,40))} &middot; ${ago(last[id].created_at)}</div></div></div>`).join(''):empty('Abhi koi chat nahi. Upar se shuru kar.'));
+  v.innerHTML=`<div class="pad"><button class="btn alt" data-a="search" data-m="dm">New message</button></div>`+
+   (ids.length?ids.map(id=>`<div class="row" data-a="dm" data-u="${id}">${av(pm[id])}<div><b>${esc(pm[id]?pm[id].username:'user')}</b><div class="mut">${esc(last[id].body.slice(0,40))} &middot; ${ago(last[id].created_at)}</div></div></div>`).join(''):empty('No messages yet.'));
 }
 function addMsg(m){
   const box=$('#ms');if(!box)return;
@@ -406,11 +418,11 @@ async function openChat(uid){
     sb.from('messages').select('*').or(`and(sender_id.eq.${me.id},receiver_id.eq.${uid}),and(sender_id.eq.${uid},receiver_id.eq.${me.id})`).order('created_at').limit(300)
   ]);
   if(cur.chat!==uid)return;
-  if(!pr.data)return v.innerHTML=empty('User nahi mila');
+  if(!pr.data)return v.innerHTML=empty('User not found');
   const p=pr.data;
   v.innerHTML=`<div class="thread"><div class="row hd"><button data-t="chat" aria-label="Back">&larr;</button><span data-a="user" data-u="${uid}" style="display:flex;gap:10px;align-items:center">${av(p,'s')}<b>${esc(p.username)}</b></span></div>
   <div class="msgs" id="ms"></div>
-  <div class="cin"><input id="mi" placeholder="Message likh..." autocomplete="off" maxlength="1000"><button class="lnk" id="msd">Send</button></div></div>`;
+  <div class="cin"><input id="mi" placeholder="Message..." autocomplete="off" maxlength="1000"><button class="lnk" id="msd">Send</button></div></div>`;
   (mr.data||[]).forEach(addMsg);
   const send=async()=>{
     const b=$('#mi').value.trim();if(!b)return;
@@ -426,7 +438,7 @@ function subRT(){
   rt=sb.channel('msg-'+me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'receiver_id=eq.'+me.id},pl=>{
     const m=pl.new;
     if(cur.chat===m.sender_id)addMsg(m);
-    else{toast('Naya message aaya');if(tab==='chat'&&!cur.chat)viewChat();}
+    else{toast('New message');if(tab==='chat'&&!cur.chat)viewChat();}
   }).subscribe();
 }
 
@@ -443,6 +455,7 @@ document.addEventListener('click',e=>{
     del:()=>delPost(d.id,b),
     search:()=>searchSheet(d.m||'user'),
     follow:()=>toggleFollow(b),
+    flist:()=>followList(d.u,d.k),
     edit:editProfile,
     logout:logout,
     open:()=>openPost(d.id),
